@@ -1,0 +1,43 @@
+{
+  "purge_cles_supprimees": 6212,
+  "parametres": {
+    "cart_ttl_s": 1800,
+    "sample": 0
+  },
+  "evenements": {
+    "lignes_lues": 147023,
+    "lignes_apres_nettoyage": 146923,
+    "product_id_hors_catalogue": 502,
+    "event_id_en_double_supprime": 100,
+    "inversions_ts_avant_tri": 51,
+    "add_ignore_produit_hors_catalogue": 45,
+    "evt_touch": 130185,
+    "evt_add": 12884,
+    "evt_purchase": 2449,
+    "evt_remove": 1347,
+    "remove_ignore_produit_hors_catalogue": 13,
+    "remove_sans_add_prealable_ignore": 5,
+    "paniers_non_vides_en_base": 6198
+  },
+  "commandes": {
+    "lignes_lues": 8030,
+    "commandes_uniques": 8000,
+    "commandes_dans_le_CA": 7038,
+    "exclues_du_CA_par_statut": {
+      "cancelled": 632,
+      "returned": 330
+    },
+    "date_format_jj_mm_aaaa_converti": 422,
+    "statut_normalise_casse": 228,
+    "user_inconnu_conserve_avec_drapeau": 74,
+    "total_incoherent_avec_lignes_conserve_avec_drapeau": 153,
+    "commande_doublon_supprimee": 30,
+    "commande_avec_quantite_negative_drapeau": 11
+  },
+  "metriques": {
+    "lignes_lues": 43140,
+    "latence_sentinelle_ecartee": 12,
+    "minutes_manquantes_non_comblees": 60
+  },
+  "duree_s": 4.7
+}

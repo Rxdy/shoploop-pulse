@@ -1,0 +1,110 @@
+{
+  "demonstration": [
+    {
+      "compte": "analyste",
+      "commande": "ACL WHOAMI",
+      "resultat": "OK",
+      "extrait": "analyste"
+    },
+    {
+      "compte": "analyste",
+      "commande": "TS.RANGE ca:hour - + COUNT 2",
+      "resultat": "OK",
+      "extrait": "[[1772323200000, '150.97'], [1772348400000, '233.98']]"
+    },
+    {
+      "compte": "analyste",
+      "commande": "TS.GET ca:hour",
+      "resultat": "OK",
+      "extrait": "[1790802000000, '2770.8']"
+    },
+    {
+      "compte": "analyste",
+      "commande": "HGETALL cart:S000001",
+      "resultat": "REFUSÉ",
+      "extrait": "User analyste has no permissions to run the 'hgetall' command"
+    },
+    {
+      "compte": "analyste",
+      "commande": "TS.ADD ca:hour * 1",
+      "resultat": "REFUSÉ",
+      "extrait": "User analyste has no permissions to run the 'ts.add' command"
+    },
+    {
+      "compte": "analyste",
+      "commande": "KEYS *",
+      "resultat": "REFUSÉ",
+      "extrait": "User analyste has no permissions to run the 'keys' command"
+    },
+    {
+      "compte": "analyste",
+      "commande": "FLUSHALL",
+      "resultat": "REFUSÉ",
+      "extrait": "User analyste has no permissions to run the 'flushall' command"
+    },
+    {
+      "compte": "app_paniers",
+      "commande": "ACL WHOAMI",
+      "resultat": "OK",
+      "extrait": "app_paniers"
+    },
+    {
+      "compte": "app_paniers",
+      "commande": "HGETALL cart:S000001",
+      "resultat": "OK",
+      "extrait": "{'P0884': '1', 'P0346': '1'}"
+    },
+    {
+      "compte": "app_paniers",
+      "commande": "TS.RANGE ca:hour - +",
+      "resultat": "REFUSÉ",
+      "extrait": "User app_paniers has no permissions to run the 'ts.range' command"
+    },
+    {
+      "compte": "app_paniers",
+      "commande": "CONFIG GET save",
+      "resultat": "REFUSÉ",
+      "extrait": "User app_paniers has no permissions to run the 'config|get' command"
+    }
+  ],
+  "essai_de_contournement": {
+    "cles_vues_par_MRANGE": [
+      "ca:orders",
+      "meta:serie_secrete",
+      "orders:count",
+      "site:errors",
+      "site:latency_ms",
+      "site:requests",
+      "site:sessions"
+    ],
+    "serie_hors_motifs_visible": true,
+    "ts_range_direct": "REFUSÉ : No permissions to access a key",
+    "compte_analyste_final_mrange": "REFUSÉ (commande retirée)"
+  },
+  "journal_ACL_LOG_refus": 10,
+  "exemples_journal": [
+    {
+      "compte": "analyste",
+      "commande": "ts.mrange",
+      "contexte": "command/toplevel"
+    },
+    {
+      "compte": "analyste_naif",
+      "commande": "meta:serie_secrete",
+      "contexte": "key/toplevel"
+    },
+    {
+      "compte": "analyste_naif",
+      "commande": "client|setinfo",
+      "contexte": "command/toplevel"
+    }
+  ],
+  "compte_default": [
+    "on",
+    "nopass",
+    "sanitize-payload"
+  ],
+  "aclfile": {
+    "aclfile": ""
+  }
+}

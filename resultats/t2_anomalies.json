@@ -1,0 +1,99 @@
+{
+  "regles": {
+    "facteur_mediane": 3,
+    "plancher_req": 30,
+    "seuil_latence_ms": 1000,
+    "duree_min_minutes": 5
+  },
+  "mediane_requests_par_heure_du_jour": {
+    "00h": 7.0,
+    "01h": 3.0,
+    "02h": 2.0,
+    "03h": 1.0,
+    "04h": 2.0,
+    "05h": 4.0,
+    "06h": 11.0,
+    "07h": 23.0,
+    "08h": 37.0,
+    "09h": 46.0,
+    "10h": 51.0,
+    "11h": 56.0,
+    "12h": 60.0,
+    "13h": 51.0,
+    "14h": 46.0,
+    "15h": 46.0,
+    "16h": 51.0,
+    "17h": 60.0,
+    "18h": 75.0,
+    "19h": 88.0,
+    "20h": 93.0,
+    "21h": 79.0,
+    "22h": 46.0,
+    "23h": 18.0
+  },
+  "trafic_exceptionnel": [
+    {
+      "debut_utc": "2026-09-12 18:00",
+      "fin_utc": "2026-09-12 19:59",
+      "minutes_en_alerte": 120,
+      "contexte": {
+        "errors": {
+          "moyenne": 6.4,
+          "max": 10.0,
+          "n": 120
+        },
+        "latency_ms": {
+          "moyenne": 260.7,
+          "max": 341.1,
+          "n": 120
+        },
+        "requests": {
+          "moyenne": 591.8,
+          "max": 705.0,
+          "n": 120
+        },
+        "sessions": {
+          "moyenne": 168.4,
+          "max": 200.0,
+          "n": 120
+        }
+      }
+    }
+  ],
+  "incident_technique": [
+    {
+      "debut_utc": "2026-09-19 14:10",
+      "fin_utc": "2026-09-19 14:49",
+      "minutes_en_alerte": 40,
+      "contexte": {
+        "errors": {
+          "moyenne": 3.4,
+          "max": 7.0,
+          "n": 40
+        },
+        "latency_ms": {
+          "moyenne": 2957.5,
+          "max": 4006.3,
+          "n": 40
+        },
+        "requests": {
+          "moyenne": 5.3,
+          "max": 9.0,
+          "n": 40
+        },
+        "sessions": {
+          "moyenne": 1.1,
+          "max": 3.0,
+          "n": 40
+        }
+      }
+    }
+  ],
+  "latence_hors_anomalies": {
+    "p50": 132.9,
+    "p99": 171.3,
+    "max": 191.5
+  },
+  "requests_18h_19h_hors_vente_flash_moyenne": 81.8,
+  "echantillons_requests_en_base": 43140
+}

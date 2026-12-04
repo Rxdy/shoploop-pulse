@@ -1,0 +1,61 @@
+{
+  "lectures": 2000,
+  "ttl_cache_s": 300,
+  "unite": "microsecondes (µs) par lecture",
+  "source_fichier_json": {
+    "sans_cache": {
+      "mediane_us": 5360.0,
+      "p95_us": 8495.8
+    },
+    "avec_cache_echec_froid": {
+      "mediane_us": 7499.5,
+      "p95_us": 12210.0
+    },
+    "avec_cache_succes": {
+      "mediane_us": 154.8,
+      "p95_us": 222.9
+    },
+    "facteur_median_sans_cache_sur_avec_cache (>1 = le cache aide)": 34.625,
+    "taux_presence_en_cache_apres": 1.0
+  },
+  "source_sqlite_indexee_en_memoire": {
+    "sans_cache": {
+      "mediane_us": 7.8,
+      "p95_us": 14.0
+    },
+    "avec_cache_echec_froid": {
+      "mediane_us": 538.1,
+      "p95_us": 656.9
+    },
+    "avec_cache_succes": {
+      "mediane_us": 161.6,
+      "p95_us": 244.6
+    },
+    "facteur_median_sans_cache_sur_avec_cache (>1 = le cache aide)": 0.048,
+    "taux_presence_en_cache_apres": 1.0
+  },
+  "expiration_cache": {
+    "existe_apres_3s_avec_TTL_2s": false
+  },
+  "retention_demo": {
+    "retention_ms": 3600000,
+    "echantillons_ecrits": 2,
+    "echantillons_restants": 1,
+    "explication": "la fenêtre se mesure depuis le DERNIER échantillon, pas depuis l'horloge"
+  },
+  "politique_retention_appliquee": {
+    "series_brutes_site_jours": 90,
+    "series_1h_jours": 400,
+    "echantillons_avant": {
+      "site:requests": 43140,
+      "site:requests:1h": 719,
+      "ca:orders": 6996
+    },
+    "echantillons_apres": {
+      "site:requests": 43140,
+      "site:requests:1h": 719,
+      "ca:orders": 6996
+    },
+    "rien_supprime_car_donnees_sur_30_jours": true
+  }
+}

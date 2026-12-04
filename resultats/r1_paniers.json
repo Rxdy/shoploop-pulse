@@ -1,0 +1,64 @@
+{
+  "paniers_non_vides": 6198,
+  "unites_totales_en_paniers": 9100,
+  "taille_max_panier_unites": 8,
+  "ttl_s_min_max_observe": [
+    1796,
+    1798
+  ],
+  "exemple_premier_panier": {
+    "cart:S000001": {
+      "lignes": {
+        "P0884": "1",
+        "P0346": "1"
+      },
+      "ttl_s": 1796
+    }
+  },
+  "exemple_plus_gros_panier": {
+    "cart:S001887": {
+      "lignes": {
+        "P0225": "1",
+        "P0601": "1",
+        "P0337": "1",
+        "P1092": "1",
+        "P0829": "2",
+        "P0944": "1",
+        "P0024": "1"
+      },
+      "ttl_s": 1796
+    }
+  },
+  "demo_expiration": [
+    {
+      "etape": "après 2×add P0001 + 1×add P0002",
+      "contenu": {
+        "P0001": "2",
+        "P0002": "1"
+      },
+      "ttl_s": 5
+    },
+    {
+      "etape": "après remove P0001 (quantité 2→1)",
+      "contenu": {
+        "P0001": "1",
+        "P0002": "1"
+      },
+      "ttl_s": 5
+    },
+    {
+      "etape": "activité (page_view) : TTL passe de 3 à",
+      "contenu": {
+        "P0001": "1",
+        "P0002": "1"
+      },
+      "ttl_s": 5
+    },
+    {
+      "etape": "6 s sans activité : EXISTS =",
+      "contenu": 0,
+      "ttl_s": -2
+    }
+  ],
+  "demo_ttl_s": 5
+}

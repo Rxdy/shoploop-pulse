@@ -1,0 +1,82 @@
+{
+  "N": 5,
+  "recherches": 19330,
+  "fenetres_session_minute": 18707,
+  "repartition_recherches_par_fenetre": {
+    "1": 18093,
+    "2": 605,
+    "3": 9
+  },
+  "sensibilite_N": {
+    "N=1": {
+      "recherches_refusees": 623,
+      "part_pct": 3.223
+    },
+    "N=2": {
+      "recherches_refusees": 9,
+      "part_pct": 0.047
+    },
+    "N=3": {
+      "recherches_refusees": 0,
+      "part_pct": 0.0
+    },
+    "N=5": {
+      "recherches_refusees": 0,
+      "part_pct": 0.0
+    }
+  },
+  "rejeu_dataset_avec_N_courant": {
+    "autorisees": 19330,
+    "refusees": 0
+  },
+  "rafale_en_direct": {
+    "fenetre_s": 3,
+    "resultats": [
+      {
+        "recherche": 1,
+        "autorisee": true,
+        "compteur": 1
+      },
+      {
+        "recherche": 2,
+        "autorisee": true,
+        "compteur": 2
+      },
+      {
+        "recherche": 3,
+        "autorisee": true,
+        "compteur": 3
+      },
+      {
+        "recherche": 4,
+        "autorisee": true,
+        "compteur": 4
+      },
+      {
+        "recherche": 5,
+        "autorisee": true,
+        "compteur": 5
+      },
+      {
+        "recherche": 6,
+        "autorisee": false,
+        "compteur": 5
+      },
+      {
+        "recherche": 7,
+        "autorisee": false,
+        "compteur": 5
+      }
+    ],
+    "ttl_cle_s": 3
+  },
+  "apres_fenetre": {
+    "autorisee": true,
+    "compteur": 1
+  },
+  "rafale_a_cheval_sur_deux_fenetres": {
+    "requetes_envoyees_en_2_s": 10,
+    "autorisees_fenetre_fixe": 10,
+    "autorisees_fenetre_glissante": 5
+  }
+}

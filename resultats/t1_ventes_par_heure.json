@@ -1,0 +1,85 @@
+{
+  "heures_dans_la_serie": 5135,
+  "heures_sans_commande": 1952,
+  "premiere_heure": "2026-03-01 00:00",
+  "derniere_heure": "2026-09-30 22:00",
+  "ca_total_eur_dans_redis": 3671079.99,
+  "nb_commandes_dans_redis": 7038,
+  "controle_compaction_vs_agregation": {
+    "buckets_non_vides_comparés": 3183,
+    "ecarts": 0
+  },
+  "top5_heures": [
+    {
+      "heure_utc": "2026-09-12 18:00",
+      "ca_eur": 60656.63,
+      "ma24": 2997.2
+    },
+    {
+      "heure_utc": "2026-09-12 19:00",
+      "ca_eur": 51717.53,
+      "ma24": 4991.82
+    },
+    {
+      "heure_utc": "2026-06-10 21:00",
+      "ca_eur": 10205.83,
+      "ma24": 1058.77
+    },
+    {
+      "heure_utc": "2026-05-28 21:00",
+      "ca_eur": 9933.87,
+      "ma24": 1553.54
+    },
+    {
+      "heure_utc": "2026-08-18 21:00",
+      "ca_eur": 9819.27,
+      "ma24": 1059.76
+    }
+  ],
+  "exemple_moyenne_glissante": [
+    {
+      "heure_utc": "2026-03-01 23:00",
+      "ma24_eur": 578.0
+    },
+    {
+      "heure_utc": "2026-03-02 00:00",
+      "ma24_eur": 571.71
+    },
+    {
+      "heure_utc": "2026-03-02 01:00",
+      "ma24_eur": 573.38
+    }
+  ],
+  "premiere_ma24_emise_a": "2026-03-01 23:00",
+  "sensibilite_definition_du_CA": {
+    "CA_hors_annulees_et_retournees_total_amount": 3671079.99,
+    "CA_meme_perimetre_somme_des_lignes": 3665336.68,
+    "ecart_eur": 5743.31,
+    "CA_toutes_commandes_uniques_total_amount": 4161899.22,
+    "CA_par_statut": {
+      "delivered": {
+        "commandes": 6392,
+        "ca_eur": 3336046.07
+      },
+      "shipped": {
+        "commandes": 480,
+        "ca_eur": 263988.4
+      },
+      "pending": {
+        "commandes": 166,
+        "ca_eur": 71045.52
+      },
+      "cancelled": {
+        "commandes": 632,
+        "ca_eur": 309364.33
+      },
+      "returned": {
+        "commandes": 330,
+        "ca_eur": 181454.9
+      }
+    },
+    "CA_delivered_seul": 3336046.07,
+    "ecart_retenu_vs_delivered_seul_pct": 10.0,
+    "ecart_toutes_vs_retenu_pct": 13.4
+  }
+}

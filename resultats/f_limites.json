@@ -1,0 +1,38 @@
+{
+  "utilisateurs_avec_achats": 1885,
+  "lectures_de_SET_par_recommandation": {
+    "mediane": 285,
+    "p90": 636,
+    "max": 1693
+  },
+  "exemple": {
+    "user_id": "U00003",
+    "produits_achetes": 3,
+    "utilisateurs_pairs": 319,
+    "lectures_de_SET": 323,
+    "top5_recommandes": [
+      [
+        "P0071",
+        94
+      ],
+      [
+        "P0445",
+        80
+      ],
+      [
+        "P0594",
+        65
+      ],
+      [
+        "P1058",
+        64
+      ],
+      [
+        "P1092",
+        60
+      ]
+    ]
+  },
+  "index_a_maintenir_cles": 3001,
+  "requete_equivalente_cypher_non_executee_par_ce_groupe": "MATCH (u:User {id:$u})-[:BOUGHT]->(:Product)<-[:BOUGHT]-(v:User)-[:BOUGHT]->(r:Product) WHERE NOT (u)-[:BOUGHT]->(r) RETURN r.id, count(DISTINCT v) AS score ORDER BY score DESC LIMIT 5"
+}

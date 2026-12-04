@@ -1,0 +1,93 @@
+{
+  "configuration": {
+    "save": "3600 1 300 100 60 10000",
+    "appendonly": "no",
+    "aclfile": ""
+  },
+  "A_docker_restart_SIGTERM": {
+    "avant_arret": {
+      "cles_total": 6212,
+      "paniers": 6198,
+      "ca_orders_echantillons": 6996,
+      "marqueurs": [
+        "meta:marqueur:A_docker_restart_SIGTERM_apres_snapshot"
+      ],
+      "comptes_ACL": [
+        "analyste",
+        "app_paniers",
+        "default"
+      ]
+    },
+    "apres_redemarrage": {
+      "cles_total": 6211,
+      "paniers": 6198,
+      "ca_orders_echantillons": 6996,
+      "marqueurs": [],
+      "comptes_ACL": [
+        "default"
+      ]
+    },
+    "marqueur_ecrit_apres_snapshot_survit": false,
+    "donnees_chargees_survivent": true,
+    "comptes_ACL_survivent": false
+  },
+  "B_SHUTDOWN_SAVE": {
+    "avant_arret": {
+      "cles_total": 6212,
+      "paniers": 6198,
+      "ca_orders_echantillons": 6996,
+      "marqueurs": [
+        "meta:marqueur:B_SHUTDOWN_SAVE_apres_snapshot"
+      ],
+      "comptes_ACL": [
+        "analyste",
+        "app_paniers",
+        "default"
+      ]
+    },
+    "apres_redemarrage": {
+      "cles_total": 6212,
+      "paniers": 6198,
+      "ca_orders_echantillons": 6996,
+      "marqueurs": [
+        "meta:marqueur:B_SHUTDOWN_SAVE_apres_snapshot"
+      ],
+      "comptes_ACL": [
+        "default"
+      ]
+    },
+    "marqueur_ecrit_apres_snapshot_survit": true,
+    "donnees_chargees_survivent": true,
+    "comptes_ACL_survivent": false
+  },
+  "C_docker_kill_SIGKILL": {
+    "avant_arret": {
+      "cles_total": 6213,
+      "paniers": 6198,
+      "ca_orders_echantillons": 6996,
+      "marqueurs": [
+        "meta:marqueur:B_SHUTDOWN_SAVE_apres_snapshot",
+        "meta:marqueur:C_docker_kill_SIGKILL_apres_snapshot"
+      ],
+      "comptes_ACL": [
+        "analyste",
+        "app_paniers",
+        "default"
+      ]
+    },
+    "apres_redemarrage": {
+      "cles_total": 6212,
+      "paniers": 6198,
+      "ca_orders_echantillons": 6996,
+      "marqueurs": [
+        "meta:marqueur:B_SHUTDOWN_SAVE_apres_snapshot"
+      ],
+      "comptes_ACL": [
+        "default"
+      ]
+    },
+    "marqueur_ecrit_apres_snapshot_survit": false,
+    "donnees_chargees_survivent": true,
+    "comptes_ACL_survivent": false
+  }
+}
