@@ -16,11 +16,11 @@ Cas fil rouge : ShopLoop (e-commerce). Paradigme : Redis Stack (RedisTimeSeries,
 ## 1. Lancer (≈ 1 minute)
 ```bash
 # 0. Placer les fichiers du sujet dans data/ (voir data/README.md : ils ne sont pas versionnés)
-docker compose up -d                                   # Redis Stack 7.4 sur 127.0.0.1:6379, RedisInsight sur :8001
+docker compose up -d --build                           # Redis Stack (127.0.0.1:6379, RedisInsight :8001) + interface de démonstration http://127.0.0.1:8080 (conteneur eval-web)
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ./run_all.sh                                           # chargement, R1, R2, T1, T2, vérification, ACL, limites, bonus
 ./run_all.sh --persistance                             # + test de redémarrage (≈ 1 min, redémarre le conteneur eval-redis)
-.venv/bin/python app/server.py                         # interface de démonstration : http://127.0.0.1:8080
+.venv/bin/python app/server.py                         # (au choix, sans Docker) la même interface en local : http://127.0.0.1:8080
 ```
 Python 3.11+ ; **bibliothèque standard + `redis` uniquement**. Variables : `REDIS_HOST`, `REDIS_PORT`, `EVAL_DATA`, `CART_TTL_S`, `RATE_LIMIT_N`.
 Les fichiers de `data/` ne sont **jamais modifiés**. Les paniers expirent 30 min après le chargement (c'est le sujet) : relancer `src/load.py` avant la démonstration.

@@ -138,5 +138,6 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8080"))
+    host = os.environ.get("HOST", "127.0.0.1")     # 0.0.0.0 dans le conteneur (le port n'est publié que sur 127.0.0.1)
     print(f"Démo : http://127.0.0.1:{port}  (Ctrl+C pour arrêter)")
-    ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
+    ThreadingHTTPServer((host, port), H).serve_forever()

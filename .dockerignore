@@ -1,0 +1,7 @@
+.git
+.venv
+data
+resultats
+livrables
+docs
+__pycache__
