@@ -1,0 +1,2 @@
+# PoC groupe 1 : Python standard + un seul client
+redis>=5.0

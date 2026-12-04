@@ -1,0 +1,18 @@
+# Environnement local
+.venv/
+__pycache__/
+*.pyc
+
+# Documents et données de l'enseignant : jamais publiés (voir data/README.md)
+data/*
+!data/README.md
+enonce/
+Sujet_Evaluation*
+eval_pack*
+eval_data_etudiants/
+check_env.py
+embedding.py
+*.zip
+
+# Sortie volumineuse, regénérable par src/r1_paniers.py
+resultats/r1_paniers_complet.json

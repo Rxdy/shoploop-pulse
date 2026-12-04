@@ -1,0 +1,20 @@
+# Redis Stack pour le PoC (TimeSeries + JSON). Dérivé du docker-compose fourni par le sujet.
+# Différence assumée : les ports ne sont publiés que sur 127.0.0.1 (le fichier d'origine les expose
+# sur toutes les interfaces, sans mot de passe). Mots de passe de TP : ne jamais les réutiliser.
+name: shoploop-redis
+services:
+  redis:
+    image: redis/redis-stack:latest
+    container_name: eval-redis
+    ports:
+      - "127.0.0.1:6379:6379"   # Redis
+      - "127.0.0.1:8001:8001"   # RedisInsight
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  redis_data:
