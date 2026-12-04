@@ -12,7 +12,7 @@ Avant de passer **juste avant** de monter (les paniers expirent 30 min après le
 | 1:45 | ingénieur | R1 : panier + expiration | `python src/r1_paniers.py --ttl 5` (ou onglet Paniers) | « 6 198 paniers. Je montre l'expiration avec un TTL de 5 s : même code Lua qu'en production ; avec 1 800 s on attendrait 30 min. » |
 | 2:45 | ingénieur | R2 : un cas accepté, un refusé | `python src/r2_rate_limit.py` | « N = 5 car le maximum humain observé est 3 ; la rafale de 7 en laisse passer 5. » |
 | 3:30 | ingénieur | T1 : CA par heure | `python src/t1_ventes.py` ; RedisInsight : série `ca:hour` | « 7 038 commandes, 3,67 M€ ; les deux heures du 12/09 dominent. » |
-| 4:15 | steward | T2 : vente flash et panne | `python src/t2_anomalies.py` | « 12/09 18:00–19:59 : trafic ×7 mais latence normale → vente flash. 19/09 14:10–14:49 : trafic qui s'effondre, latence ×22 → panne. Deux règles, deux signatures. » |
+| 4:15 | steward | T2 : vente flash et panne | `python src/t2_anomalies.py` | « 12/09 18:00–19:59 : trafic ×7, latence ×2 (261 ms, loin du seuil de 1 000 ms) → vente flash. 19/09 14:10–14:49 : trafic qui s'effondre, latence ×22 → panne. Deux règles, deux signatures. » |
 | 5:00 | steward | La preuve | `python src/verify.py` | « 15 contrôles recalculés **sans Redis** : tous PASS. » |
 | 5:30 | gouvernance | Sécurité | `python src/acl_demo.py` (ou `resultats/d_acl.json`) | « Aucun e-mail ni téléphone dans Redis. Et j'ai trouvé que `TS.MRANGE` contourne les ACL par clé. » |
 

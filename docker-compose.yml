@@ -23,7 +23,7 @@ services:
       redis:
         condition: service_healthy
     environment:
-      REDIS_HOST: ${REDIS_HOST:-redis}   # redis = service ci-dessus ; host.docker.internal pour un Redis déjà lancé hors de ce compose
+      REDIS_HOST: ${REDIS_HOST:-redis}   # redis = service ci-dessus ; host.docker.internal pour un Redis déjà lancé et publié sur 0.0.0.0 : alors `REDIS_HOST=host.docker.internal docker compose up -d --build --no-deps web`
       HOST: 0.0.0.0
     extra_hosts:
       - "host.docker.internal:host-gateway"

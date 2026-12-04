@@ -1,0 +1,81 @@
+{
+  "paniers": {
+    "nombre": 6198,
+    "octets_total": 474304,
+    "octets_moyen": 76.5,
+    "Mo": 0.47
+  },
+  "series": {
+    "octets_total": 726272,
+    "Mo": 0.73,
+    "detail": {
+      "orders:count": {
+        "octets": 44172,
+        "echantillons": 6996,
+        "octets_par_echantillon": 6.31
+      },
+      "ca:hour": {
+        "octets": 39192,
+        "echantillons": 3182,
+        "octets_par_echantillon": 12.32
+      },
+      "site:sessions:1h": {
+        "octets": 5144,
+        "echantillons": 719,
+        "octets_par_echantillon": 7.15
+      },
+      "site:errors:1h": {
+        "octets": 5144,
+        "echantillons": 719,
+        "octets_par_echantillon": 7.15
+      },
+      "site:errors": {
+        "octets": 29448,
+        "echantillons": 43140,
+        "octets_par_echantillon": 0.68
+      },
+      "site:latency_ms:1h": {
+        "octets": 10296,
+        "echantillons": 719,
+        "octets_par_echantillon": 14.32
+      },
+      "orders:count:hour": {
+        "octets": 15140,
+        "echantillons": 3182,
+        "octets_par_echantillon": 4.76
+      },
+      "ca:hour:ma24": {
+        "octets": 34284,
+        "echantillons": 5112,
+        "octets_par_echantillon": 6.71
+      },
+      "site:requests:1h": {
+        "octets": 5144,
+        "echantillons": 719,
+        "octets_par_echantillon": 7.15
+      },
+      "ca:orders": {
+        "octets": 95476,
+        "echantillons": 6996,
+        "octets_par_echantillon": 13.65
+      },
+      "site:latency_ms": {
+        "octets": 313968,
+        "echantillons": 43128,
+        "octets_par_echantillon": 7.28
+      },
+      "site:requests": {
+        "octets": 71424,
+        "echantillons": 43140,
+        "octets_par_echantillon": 1.66
+      },
+      "site:sessions": {
+        "octets": 57440,
+        "echantillons": 43140,
+        "octets_par_echantillon": 1.33
+      }
+    }
+  },
+  "total_Mo_paniers_plus_series": 1.2,
+  "used_memory_Mo_INFO": 4.39
+}

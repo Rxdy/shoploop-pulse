@@ -181,7 +181,7 @@ sl = slide("DAMA-DMBOK : 6 domaines, une preuve chacun", "Tous « partiels » : 
 table(sl, 0.6, 1.8, 12.1, [["Domaine", "Preuve", "Action"],
     ["Gouvernance", "RACI 5×5, durées attribuées", "Valider avec le DPO"], ["Sécurité", "0 donnée perso, ACL, MRANGE fermé", "default off, TLS, aclfile"],
     ["Métadonnées", "Dictionnaire + labels des séries", "Générer depuis le code"], ["Stockage", "Persistance mesurée", "AOF everysec"],
-    ["Intégration", "Flux rejoué, 15 contrôles", "Redis Streams"], ["Architecture", "3,3 Mo, cycle de vie par type", "maxmemory, noeviction"]], [2.4, 5.6, 4.1], 14, 0.62)
+    ["Intégration", "Flux rejoué, 15 contrôles", "Redis Streams"], ["Architecture", "1,2 Mo, cycle de vie par type", "maxmemory, noeviction"]], [2.4, 5.6, 4.1], 14, 0.62)
 
 # 9 bis. Scénarios d'arrêt (courbe)
 sl = slide("Que survit à un arrêt de Redis ?", "Trois façons d'arrêter le conteneur, un marqueur écrit après le dernier snapshot : revient-il ?")
@@ -225,7 +225,7 @@ sl = slide("Colonne « clé-valeur et série temporelle » de la matrice compara
 table(sl, 0.6, 1.3, 12.1, [["Critère", "Redis Stack"],
     ["Modèle de données", "Clés → valeurs typées et séries (horodatage, valeur, labels). Pas de schéma, pas de jointure."],
     ["Cas d'usage idéal", "État éphémère à faible latence (paniers, quotas, cache) ; métriques horodatées agrégées."],
-    ["Points forts", "Microsecondes (≈ 150 µs mesurés), expiration native, atomicité (Lua), compaction et rétention natives, 3,3 Mo pour tout le jeu."],
+    ["Points forts", "Microsecondes (≈ 150 µs mesurés), expiration native, atomicité (Lua), compaction et rétention natives, 1,2 Mo pour tout le jeu."],
     ["Limites", "Pas de relations ni de requêtes ad hoc, tout en RAM, persistance par snapshot, ACL par clé contournables (MRANGE)."],
     ["Cohérence", "Mono-thread : chaque commande et script atomique ; pas de retour arrière ; réplication asynchrone."],
     ["Passage à l'échelle", "Vertical puis Redis Cluster (16 384 slots) ; non testé au-delà de 147 k événements."],

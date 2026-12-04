@@ -30,7 +30,7 @@ Autres limites rencontrées pendant le PoC (toutes mesurées) :
 |---|---|
 | **Modèle de données** | Clés → valeurs typées (STRING, HASH, SET, ZSET, JSON) et séries (horodatage ms, valeur décimale) avec labels. Pas de schéma, pas de jointure : on accède par la clé exacte ou par plage de temps. |
 | **Cas d'usage idéal** | État éphémère à très faible latence : paniers, sessions, quotas, caches ; métriques horodatées agrégées (CA par heure, latence, erreurs). |
-| **Points forts** | Latence en microsecondes (lecture d'une fiche en cache ≈ 150 µs mesurés, client Python local) ; expiration native par clé (`EXPIRE`) ; opérations atomiques via scripts Lua ; séries avec compaction automatique et rétention natives et très compactes (`site:requests` ≈ 1,7 octet/échantillon) ; 3,3 Mo pour tout notre jeu. |
+| **Points forts** | Latence en microsecondes (lecture d'une fiche en cache ≈ 150 µs mesurés, client Python local) ; expiration native par clé (`EXPIRE`) ; opérations atomiques via scripts Lua ; séries avec compaction automatique et rétention natives et très compactes (`site:requests` ≈ 1,7 octet/échantillon) ; 1,2 Mo pour tout notre jeu. |
 | **Limites** | Pas de requête ad hoc ni de relations (recommandation collaborative = 285 lectures de SET en médiane) ; tout en RAM ; persistance par snapshot : écritures récentes perdues à l'arrêt brutal ; sécurité fine fragile (`TS.MRANGE` contourne les ACL par clé) ; pas de moyenne glissante native. |
 | **Cohérence et transactions** | Exécution mono-thread : chaque commande et chaque script Lua est atomique (aucun entrelacement). `MULTI/EXEC` n'a pas de retour arrière. Durabilité : RDB (perte possible de minutes) ou AOF `everysec` (≈ 1 s) ; réplication asynchrone. Pas d'ACID complet. |
 | **Passage à l'échelle** | Vertical (RAM) puis horizontal par Redis Cluster (16 384 slots, partitionnement par clé ; les opérations multi-clés exigent le même slot, d'où le `{session}` comme étiquette de clé) ; réplicas pour la lecture. Coût = mémoire. Non testé au-delà de 147 k événements. |
@@ -45,11 +45,11 @@ Autres limites rencontrées pendant le PoC (toutes mesurées) :
 **Arguments pour cohabiter** (ce que nous avons observé) :
 1. Une seule technologie à installer, sécuriser, superviser et sauvegarder ; mêmes outils (`redis-cli`, RedisInsight, ACL) pour les deux.
 2. Les deux se complètent dans l'analyse : la vente flash du 12/09 apparaît dans les métriques (requêtes ×7, T2) **et** dans le CA (60 657 € à 18 h contre ≈ 10 000 € pour les meilleures heures ordinaires, T1) ; la limite de débit R2 se règle avec ce que T2 montre du trafic.
-3. Coût mémoire marginal : paniers ≈ 0,47 Mo, séries ≈ 0,69 Mo.
+3. Coût mémoire marginal : paniers ≈ 0,47 Mo, séries ≈ 0,73 Mo.
 
 **Arguments contre** (ce qui impose de séparer en production) :
 1. **Cycles de vie opposés** : paniers 30 min, compteurs 60 s, séries 90–400 jours. Une seule politique de persistance sert mal les deux : les séries exigent AOF, les paniers non.
-2. **Une seule mémoire** : un pic de paniers (vente flash : 168 sessions actives contre 12 en médiane) peut évincer des séries si `maxmemory` est atteint.
+2. **Une seule mémoire** : un pic de paniers (vente flash : 168 sessions actives en moyenne, max 200) peut évincer des séries si `maxmemory` est atteint.
 3. **Sécurité** : un même serveur sert un usage applicatif (écriture rapide) et un usage analytique (lecture) → il faut des comptes séparés, et nous avons vu que le filtrage par clé fuit sur les commandes à labels.
 
 **Conclusion** : cohabitation justifiée pour un PoC et de petits volumes (une instance, séparation par préfixes et par ACL) ; en production, **deux instances** (ou deux bases) : paniers/compteurs sans persistance, séries avec AOF et sauvegarde.

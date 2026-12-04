@@ -15,5 +15,6 @@ run verify.py               #    contre-vérification indépendante (15 contrôl
 run acl_demo.py             # D  règle d'accès : ACL réelles
 run limites_demo.py         # F  exemple chiffré
 run bonus.py                #    cache + rétention
+run memoire.py              #    empreinte mémoire (MEMORY USAGE)
 if [[ "${1:-}" == "--persistance" ]]; then run persistence_demo.py; run t1_ventes.py; run verify.py; run docker_stop_cause.py; fi
 echo; echo "Résultats dans ../resultats/"

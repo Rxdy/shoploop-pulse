@@ -9,7 +9,7 @@ Cas fil rouge : ShopLoop (e-commerce). Paradigme : Redis Stack (RedisTimeSeries,
 |---|---|
 | Code + README de lancement | `src/`, ce fichier, `run_all.sh` |
 | Document de 2 pages (A, D, E, F) | `livrables/rapport.pdf` (+ dossier détaillé : `livrables/dossier_technique.pdf`) |
-| Colonne de la matrice comparative (G) | `docs/limites_et_matrice.md` (et diapositive 11) |
+| Colonne de la matrice comparative (G) | `docs/limites_et_matrice.md` (et diapositive 12) |
 | Oral de 10 minutes : diaporama | `livrables/diaporama.pptx` et `diaporama.pdf` ; notes et questions probables : `docs/oral.md` |
 | Démonstration (interface web) | `app/` : `python app/server.py` |
 
@@ -43,7 +43,7 @@ livrables/   rapport.pdf (+ source HTML) · diaporama.pptx (+ build_diaporama.py
 | `r1_paniers.py` · `r2_rate_limit.py` · `t1_ventes.py` · `t2_anomalies.py` | requêtes imposées | C |
 | `verify.py` | recalcul **indépendant** en Python pur, 15 contrôles PASS/FAIL | C |
 | `acl_demo.py` · `persistence_demo.py` · `docker_stop_cause.py` | règle d'accès (ACL réelles) · survie à l'arrêt · cause prouvée de la perte au `docker stop` | D, E |
-| `limites_demo.py` · `bonus.py` | exemple chiffré de la limite · cache + rétention | F, bonus |
+| `limites_demo.py` · `bonus.py` · `memoire.py` | exemple chiffré de la limite · cache + rétention | F, bonus |
 
 ## 3. Résultats des requêtes imposées (valeurs mesurées, `resultats/`)
 | Requête | Résultat |

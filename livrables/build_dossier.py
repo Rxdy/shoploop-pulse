@@ -79,7 +79,7 @@ def chart_n():
     sens = J("r2_limitation_debit.json")["sensibilite_N"]
     W, H = 340, 110
     s = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="9">']
-    mx = max(v["recherches_refusees"] for v in sens.values())
+    mx = max(max(v["recherches_refusees"] for v in sens.values()), 1)
     for i, (k, v) in enumerate(sens.items()):
         n = v["recherches_refusees"]; w = 190 * n / mx
         y = 8 + i * 25
