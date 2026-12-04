@@ -77,14 +77,13 @@ livrables/   rapport.pdf (+ source HTML) · diaporama.pptx (+ build_diaporama.py
 | metrics | latences −1 / 99999 | 12 | échantillon de latence non écrit |
 | metrics | minutes manquantes | 60 | non comblées (aucune dans une anomalie) |
 
-Arbitrage CA : exclusion de `cancelled` (632) et `returned` (330) ; `pending` et `shipped` comptés (commande passée, non annulée). Le sujet ne définit pas le CA et le groupe n'a pas de data owner : **hypothèse de travail, sensibilité mesurée** (`resultats/t1_ventes_par_heure.json`, `CA_par_statut`) : « livrées seules » = 3 336 046,07 € (le périmètre retenu est **+10,0 %**) ; toutes commandes = 4 161 899,22 € (**+13,4 %**). Les 3 règles donnent la même série horaire de base et le même pic (vente flash) ; seul le niveau change.
+Arbitrage CA : exclusion de `cancelled` (632) et `returned` (330) ; `pending` et `shipped` comptés (commande passée, non annulée). Le sujet ne définit pas le CA et le groupe n'a pas de data owner : **hypothèse de travail, sensibilité mesurée** (`resultats/t1_ventes_par_heure.json`, `CA_par_statut`) : « livrées seules » = 3 336 046,07 € (le périmètre retenu est **+10,0 %**) ; toutes commandes = 4 161 899,22 € (**+13,4 % par rapport au périmètre retenu**).
 
 ## 6. Écarts et limites assumés (voir aussi DMBOK)
 - Le compte `default` reste ouvert (sans mot de passe) : `load.py` l'utilise ; le port 6379 est publié sans TLS ; les ACL sont perdues au redémarrage (pas d'`aclfile`).
 - `docker stop/restart` ne sauvegarde pas les écritures récentes (mesuré) : cause **établie par expérience** (`src/docker_stop_cause.py`, `resultats/docker_stop_cause.json`) : le script d'entrée `sh` sort dès SIGTERM, `dumb-init` (PID 1) sort, le conteneur est tué avant que Redis ait fini son arrêt ; un SIGTERM envoyé à `redis-server` seul sauvegarde (« Saving the final RDB snapshot »). Remède : `SHUTDOWN SAVE` avant `docker stop`, ou AOF.
 - Les événements (septembre) et les commandes ne sont pas reliables (aucun `order_id` dans les événements).
 - Non testés : Redis Cluster, Redis Streams, `ZUNIONSTORE` pour la recommandation, AOF `everysec`, montée en charge ; Neo4j/Cypher non exécutés par notre groupe.
-- `test-court` (pytest, vitest…) ne s'applique pas ici : pas de suite pytest ; le contrôle est `verify.py` (15 contrôles).
 
 ## 7. Journal d'usage de l'IA générative (exigé par le sujet, § 9)
 Outil : Claude Code (modèle Sonnet pour l'exécution, un second modèle Opus consulté pour relire le plan). Les requêtes principales et ce que nous en avons décidé :

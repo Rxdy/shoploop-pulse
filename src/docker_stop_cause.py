@@ -25,14 +25,18 @@ def sh(*cmd, check=True):
     return subprocess.run(cmd, capture_output=True, text=True, check=check)
 
 
-def up():
-    sh("docker", "rm", "-f", NAME, check=False)
-    sh("docker", "run", "-d", "--name", NAME, "redis/redis-stack:latest")
-    for _ in range(30):
+def attendre():
+    for _ in range(60):
         if sh("docker", "exec", NAME, "redis-cli", "ping", check=False).stdout.strip() == "PONG":
             return
         time.sleep(1)
     raise SystemExit("conteneur jetable non prêt")
+
+
+def up():
+    sh("docker", "rm", "-f", NAME, check=False)
+    sh("docker", "run", "-d", "--name", NAME, "redis/redis-stack:latest")
+    attendre()
 
 
 def marker():
@@ -54,7 +58,7 @@ def main():
             "ps -eo pid,ppid,args | grep -E 'dumb-init|entrypoint|redis-server' | grep -v grep | cut -c1-80").stdout.splitlines()]
         sh("docker", "exec", NAME, "redis-cli", "set", "marqueur", "1")
         t = time.time(); sh("docker", "stop", NAME); duree = time.time() - t
-        sh("docker", "start", NAME); time.sleep(5)
+        sh("docker", "start", NAME); attendre()
         out["A_docker_stop"] = {"duree_arret_s": round(duree, 2), "journal": journal(), "marqueur_apres_redemarrage": marker() or None}
 
         sh("docker", "rm", "-f", NAME); up()
@@ -62,7 +66,7 @@ def main():
         sh("docker", "exec", NAME, "sh", "-c", "kill -TERM $(pidof redis-server)")
         time.sleep(3)
         j = journal()
-        sh("docker", "start", NAME, check=False); time.sleep(5)
+        sh("docker", "start", NAME); attendre()
         out["B_sigterm_a_redis_seul"] = {"journal": j, "marqueur_apres_redemarrage": marker() or None}
     finally:
         sh("docker", "rm", "-f", NAME, check=False)

@@ -7,16 +7,17 @@
   "A_docker_stop": {
     "duree_arret_s": 0.12,
     "journal": [
-      "9:signal-handler (1796390572) Received SIGTERM scheduling shutdown..."
+      "9:signal-handler (1796390801) Received SIGTERM scheduling shutdown...",
+      "9:signal-handler (1796390801) Received SIGTERM scheduling shutdown..."
     ],
     "marqueur_apres_redemarrage": null
   },
   "B_sigterm_a_redis_seul": {
     "journal": [
-      "9:signal-handler (1796390578) Received SIGTERM scheduling shutdown...",
-      "9:M 04 Dec 2026 13:22:59.048 * User requested shutdown...",
-      "9:M 04 Dec 2026 13:22:59.048 * Saving the final RDB snapshot before exiting.",
-      "9:M 04 Dec 2026 13:22:59.050 * DB saved on disk"
+      "9:signal-handler (1796390804) Received SIGTERM scheduling shutdown...",
+      "9:M 04 Dec 2026 13:26:44.414 * User requested shutdown...",
+      "9:M 04 Dec 2026 13:26:44.414 * Saving the final RDB snapshot before exiting.",
+      "9:M 04 Dec 2026 13:26:44.415 * DB saved on disk"
     ],
     "marqueur_apres_redemarrage": "1"
   }
