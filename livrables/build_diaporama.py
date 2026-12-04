@@ -177,17 +177,36 @@ text(sl, 0.6, 5.3, 7.3, 1.5, "Écarts assumés : compte default sans mot de pass
 # 9. DMBOK + persistance
 a_ = per["A_docker_restart_SIGTERM"]; b_ = per["B_SHUTDOWN_SAVE"]; c_ = per["C_docker_kill_SIGKILL"]
 yn = lambda v: "survit" if v else "PERDU"
-sl = slide("DAMA-DMBOK : 6 domaines, une preuve chacun", "Tous « partiels », écarts assumés · Stockage : qu'est-ce qui survit à un arrêt ? (mesuré sur le conteneur)")
-table(sl, 0.6, 1.8, 6.5, [["Domaine", "Preuve", "Action"],
+sl = slide("DAMA-DMBOK : 6 domaines, une preuve chacun", "Tous « partiels » : une preuve en place, un écart assumé, une action pour le combler")
+table(sl, 0.6, 1.8, 12.1, [["Domaine", "Preuve", "Action"],
     ["Gouvernance", "RACI 5×5, durées attribuées", "Valider avec le DPO"], ["Sécurité", "0 donnée perso, ACL, MRANGE fermé", "default off, TLS, aclfile"],
     ["Métadonnées", "Dictionnaire + labels des séries", "Générer depuis le code"], ["Stockage", "Persistance mesurée", "AOF everysec"],
-    ["Intégration", "Flux rejoué, 15 contrôles", "Redis Streams"], ["Architecture", "3,3 Mo, cycle de vie par type", "maxmemory, noeviction"]], [1.6, 2.7, 2.2], 12, 0.55)
-table(sl, 7.4, 1.8, 5.3, [["Scénario d'arrêt", "Données", "Écriture récente"],
-    ["docker stop / restart", yn(a_["donnees_chargees_survivent"]), yn(a_["marqueur_ecrit_apres_snapshot_survit"])],
-    ["SHUTDOWN SAVE", yn(b_["donnees_chargees_survivent"]), yn(b_["marqueur_ecrit_apres_snapshot_survit"])],
-    ["docker kill (SIGKILL)", yn(c_["donnees_chargees_survivent"]), yn(c_["marqueur_ecrit_apres_snapshot_survit"])],
-    ["Comptes ACL", "perdus", "(aucun aclfile)"]], [2.3, 1.4, 1.6], 12, 0.55)
-text(sl, 7.4, 4.7, 5.3, 2.2, ["Docker stop ne déclenche aucune sauvegarde finale (cause prouvée : le script d'entrée sort sur SIGTERM, le conteneur est tué avant Redis).", "Doivent survivre : les séries. Peuvent expirer : compteurs 60 s, cache 5 min, paniers 30 min."], 14)
+    ["Intégration", "Flux rejoué, 15 contrôles", "Redis Streams"], ["Architecture", "3,3 Mo, cycle de vie par type", "maxmemory, noeviction"]], [2.4, 5.6, 4.1], 14, 0.62)
+
+# 9 bis. Scénarios d'arrêt (courbe)
+sl = slide("Que survit à un arrêt de Redis ?", "Trois façons d'arrêter le conteneur, un marqueur écrit après le dernier snapshot : revient-il ?")
+vals = {"A": [0, 1, 1, int(a_["marqueur_ecrit_apres_snapshot_survit"])], "B": [0, 1, 1, int(b_["marqueur_ecrit_apres_snapshot_survit"])],
+        "C": [0, 1, 1, int(c_["marqueur_ecrit_apres_snapshot_survit"])]}
+CY = RGBColor(0xE0, 0x7A, 0x1F)
+ch = chart(sl, XL_CHART_TYPE.LINE, 0.5, 1.75, 8.1, 4.6, ["Snapshot (BGSAVE)", "Écriture du marqueur", "Arrêt", "Après redémarrage"],
+           [("docker stop (SIGTERM)", vals["A"]), ("SHUTDOWN SAVE", vals["B"]), ("docker kill (SIGKILL)", vals["C"])], [RED, GREEN, CY], legend=True, size=13)
+ch.value_axis.maximum_scale = 1; ch.value_axis.minimum_scale = 0; ch.value_axis.major_unit = 1
+ch.value_axis.tick_labels.number_format = '"écriture présente";;"écriture perdue"'; ch.value_axis.tick_labels.number_format_is_linked = False
+from pptx.enum.dml import MSO_LINE
+from pptx.enum.chart import XL_MARKER_STYLE
+for s, w in zip(ch.plots[0].series, (6, 4, 2.5)):
+    s.format.line.width = Pt(w); s.marker.style = XL_MARKER_STYLE.CIRCLE; s.marker.size = 11
+    s.marker.format.fill.solid(); s.marker.format.fill.fore_color.rgb = s.format.line.color.rgb
+ch.plots[0].series[2].format.line.dash_style = MSO_LINE.DASH
+def card(sl, x, y, w, h, color, head, body, size=14):
+    r = sl.shapes.add_shape(5, Inches(x), Inches(y), Inches(w), Inches(h)); r.fill.solid(); r.fill.fore_color.rgb = color; r.line.fill.background()
+    r.adjustments[0] = 0.08
+    text(sl, x + 0.2, y + 0.1, w - 0.4, 0.5, head, size + 3, True, RGBColor(255, 255, 255))
+    text(sl, x + 0.2, y + 0.62, w - 0.4, h - 0.7, body, size, False, RGBColor(255, 255, 255))
+card(sl, 8.9, 1.8, 3.9, 1.45, RED, "docker stop : PERDUE", "SIGTERM : le script d'entrée sort, le conteneur est tué avant que Redis sauvegarde.", 13)
+card(sl, 8.9, 3.4, 3.9, 1.45, GREEN, "SHUTDOWN SAVE : conservée", "Snapshot final écrit, rien n'est perdu. C'est l'arrêt à utiliser.", 13)
+card(sl, 8.9, 5.0, 3.9, 1.45, CY, "docker kill : PERDUE", "SIGKILL : tout ce qui suit le dernier snapshot disparaît (même courbe que docker stop).", 13)
+text(sl, 0.6, 6.45, 12.1, 0.5, "Cause prouvée (docker_stop_cause.py) : un SIGTERM envoyé à redis-server seul sauvegarde. Les comptes ACL sont perdus dans les trois cas (pas d'aclfile).", 13, False, GREY)
 
 # 10. Limites
 sl = slide("Ce que Redis fait mal : la recommandation collaborative", "Client → ses produits → autres acheteurs → leurs produits : un parcours à 2 sauts (besoin du groupe graphe)")
@@ -206,21 +225,54 @@ sl = slide("Colonne « clé-valeur et série temporelle » de la matrice compara
 table(sl, 0.6, 1.3, 12.1, [["Critère", "Redis Stack"],
     ["Modèle de données", "Clés → valeurs typées et séries (horodatage, valeur, labels). Pas de schéma, pas de jointure."],
     ["Cas d'usage idéal", "État éphémère à faible latence (paniers, quotas, cache) ; métriques horodatées agrégées."],
-    ["Points forts", "Microsecondes (≈ 140 µs mesurés), expiration native, atomicité (Lua), compaction et rétention natives, 3,3 Mo pour tout le jeu."],
+    ["Points forts", "Microsecondes (≈ 150 µs mesurés), expiration native, atomicité (Lua), compaction et rétention natives, 3,3 Mo pour tout le jeu."],
     ["Limites", "Pas de relations ni de requêtes ad hoc, tout en RAM, persistance par snapshot, ACL par clé contournables (MRANGE)."],
     ["Cohérence", "Mono-thread : chaque commande et script atomique ; pas de retour arrière ; réplication asynchrone."],
     ["Passage à l'échelle", "Vertical puis Redis Cluster (16 384 slots) ; non testé au-delà de 147 k événements."],
     ["Requête typique", "TS.RANGE ca:orders - + AGGREGATION sum 3600000 EMPTY"],
     ["Prise en main", "Facile pour clés/TTL ; moyenne pour TimeSeries (doublons, compaction avant ingestion, LATEST, EMPTY) ; difficile pour persistance et ACL."]], [2.3, 9.8], 13, 0.58)
 
-# 12. Conclusion
-sl = slide("Conclusion", "Un PoC rejouable, mesuré, qui dit aussi ce qu'il ne couvre pas")
-text(sl, 0.6, 1.8, 12.1, 5, ["• Cohabitation clé-valeur + séries : un flux, deux questions, une technologie. Pour la production : deux instances (paniers sans persistance, séries avec AOF).",
-    "• Chaque chiffre est reproductible : ./run_all.sh puis verify.py (15 contrôles recalculés sans Redis).",
-    "• Trois découvertes par la mesure : TS.MRANGE contourne les ACL par clé · docker stop ne sauvegarde pas · 235 purchase identiques sont des quantités.",
-    "• Non testé, écrit comme tel : Redis Cluster, Streams, ZUNIONSTORE, AOF everysec, montée en charge.",
-    "• IA générative utilisée et consignée dans le README (requêtes, décisions, réponses écartées après mesure).", "", "Merci. Questions ?"], 18)
-text(sl, 0.6, 6.4, 12.1, 0.5, NAMES, 14, False, GREY)
+
+# 12. Conclusion : trois diapositives
+WHITE = RGBColor(255, 255, 255)
+def full(color):
+    sl = prs.slides.add_slide(blank); page[0] += 1
+    bg = sl.shapes.add_shape(1, 0, 0, prs.slide_width, prs.slide_height); bg.fill.solid(); bg.fill.fore_color.rgb = color; bg.line.fill.background()
+    return sl
+def kpi(sl, x, y, w, h, color, big, small):
+    r = sl.shapes.add_shape(5, Inches(x), Inches(y), Inches(w), Inches(h)); r.fill.solid(); r.fill.fore_color.rgb = color; r.line.fill.background(); r.adjustments[0] = 0.1
+    text(sl, x + 0.15, y + 0.25, w - 0.3, 1.3, big, 40, True, WHITE, PP_ALIGN.CENTER)
+    text(sl, x + 0.2, y + 1.45, w - 0.4, h - 1.5, small, 14, False, WHITE, PP_ALIGN.CENTER)
+
+sl = full(NAVY)
+text(sl, 0.7, 0.5, 12, 0.7, "CE QU'ON RETIENT", 16, True, RGBColor(0xF3, 0xA6, 0xA9))
+text(sl, 0.7, 1.0, 12, 1.2, "Un flux, deux questions, une seule technologie", 38, True, WHITE)
+kpi(sl, 0.7, 2.6, 2.85, 3.3, RED, "15/15", "contrôles recalculés sans Redis : chaque chiffre est reproductible")
+kpi(sl, 3.75, 2.6, 2.85, 3.3, GREEN, "6 198", "paniers reconstitués, qui s'éteignent seuls après 30 min")
+kpi(sl, 6.8, 2.6, 2.85, 3.3, CY, "×7", "trafic de la vente flash du 12/09, repérée dans les métriques et le CA")
+kpi(sl, 9.85, 2.6, 2.85, 3.3, RGBColor(0x2E, 0x7D, 0xB5), "2", "instances en production : paniers sans persistance, séries avec AOF")
+text(sl, 0.7, 6.3, 12, 0.6, "Redis excelle quand la question connaît sa clé ou sa plage de temps.", 18, False, RGBColor(0xC9, 0xD6, 0xE6))
+
+sl = full(RGBColor(0xFA, 0xF4, 0xEC))
+text(sl, 0.7, 0.5, 12, 0.7, "TROIS DÉCOUVERTES PAR LA MESURE", 16, True, RED)
+text(sl, 0.7, 1.0, 12, 1.0, "Ce que la documentation ne disait pas", 36, True, NAVY)
+card(sl, 0.7, 2.4, 3.85, 3.9, RED, "1 · MRANGE contourne les ACL", "Un compte limité à ses clés lit pourtant une série hors de ses motifs, sans trace dans ACL LOG. Commande retirée.", 15)
+card(sl, 4.75, 2.4, 3.85, 3.9, NAVY, "2 · docker stop ne sauvegarde pas", "Le script d'entrée sort sur SIGTERM, le conteneur est tué avant Redis. Remède : SHUTDOWN SAVE.", 15)
+card(sl, 8.8, 2.4, 3.85, 3.9, GREEN, "3 · 235 achats « en double »", "Des purchase identiques sont des quantités, pas des doublons : dédoublonner aurait effacé 235 achats réels.", 15)
+text(sl, 0.7, 6.55, 12, 0.5, "Chaque découverte est un script rejouable dans le dépôt.", 16, False, GREY)
+
+sl = full(NAVY)
+text(sl, 0.7, 0.5, 12, 0.7, "ET ENSUITE ?", 16, True, RGBColor(0xF3, 0xA6, 0xA9))
+text(sl, 0.7, 1.0, 12, 1.0, "De la preuve de concept à la production", 38, True, WHITE)
+steps = [("1", "Sécuriser", "default off, TLS, aclfile", RED), ("2", "Persister", "AOF everysec pour les séries", CY), ("3", "Passer à l'échelle", "Streams, Cluster, maxmemory", GREEN), ("4", "Gouverner", "titulaires réels, durées validées", RGBColor(0x2E, 0x7D, 0xB5))]
+for i, (n, t_, d, c) in enumerate(steps):
+    x = 0.7 + i * 3.05
+    sh = sl.shapes.add_shape(52, Inches(x), Inches(2.7), Inches(3.0), Inches(1.5)); sh.fill.solid(); sh.fill.fore_color.rgb = c; sh.line.fill.background()
+    text(sl, x + 0.35, 2.85, 2.3, 0.5, n + " · " + t_, 18, True, WHITE)
+    text(sl, x + 0.35, 3.4, 2.3, 0.8, d, 12, False, WHITE)
+text(sl, 0.7, 5.0, 12, 1.0, "Merci. Questions ?", 44, True, WHITE)
+text(sl, 0.7, 6.3, 12, 0.5, NAMES + "  ·  github.com/Rxdy/shoploop-pulse", 15, False, RGBColor(0xC9, 0xD6, 0xE6))
+
 
 out = os.path.join(ROOT, "livrables", "diaporama.pptx")
 prs.core_properties.author = "Groupe 1 : Alexis Carlier, Rudy Alves, Josselin Antony"; prs.core_properties.last_modified_by = "Groupe 1"; prs.core_properties.title = "ShopLoop Pulse : PoC Redis Stack"; prs.core_properties.comments = ""

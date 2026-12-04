@@ -8,9 +8,9 @@ Cas fil rouge : ShopLoop (e-commerce). Paradigme : Redis Stack (RedisTimeSeries,
 | Livrable demandé | Où |
 |---|---|
 | Code + README de lancement | `src/`, ce fichier, `run_all.sh` |
-| Document de 2 pages (A, D, E, F) | `livrables/rapport.pdf` |
+| Document de 2 pages (A, D, E, F) | `livrables/rapport.pdf` (+ dossier détaillé : `livrables/dossier_technique.pdf`) |
 | Colonne de la matrice comparative (G) | `docs/limites_et_matrice.md` (et diapositive 11) |
-| Oral de 10 minutes : diaporama | `livrables/diaporama.pptx` ; notes et questions probables : `docs/oral.md` |
+| Oral de 10 minutes : diaporama | `livrables/diaporama.pptx` et `diaporama.pdf` ; notes et questions probables : `docs/oral.md` |
 | Démonstration (interface web) | `app/` : `python app/server.py` |
 
 ## 1. Lancer (≈ 1 minute)
@@ -52,7 +52,7 @@ livrables/   rapport.pdf (+ source HTML) · diaporama.pptx (+ build_diaporama.py
 | **R2** limite de débit | **N = 5**/min/session (max observé 3). Rejeu du jeu : 19 330 recherches, 0 refus. Rafale de 7 : 5 acceptées, **2 refusées**, puis acceptée après la fenêtre. Sensibilité : N=1 → 623 refus (3,2 %), N=2 → 9 (0,05 %), N≥3 → 0 |
 | **T1** CA par heure | 5 135 heures (1ᵉʳ mars → 30 sept.), dont 1 952 sans commande (CA = 0) ; **7 038 commandes, 3 671 079,99 €** ; moyenne glissante 24 h dans `ca:hour:ma24` ; top : 12/09 18 h = 60 656,63 € et 19 h = 51 717,53 € (vente flash) |
 | **T2** anomalies | **Trafic exceptionnel : 2026-09-12 18:00 → 19:59** (591 req/min en moyenne contre ≈ 82 ; erreurs 6,4/min ; latence 261 ms). **Incident : 2026-09-19 14:10 → 14:49** (latence moy. 2 958 ms ; ≈ 5 req/min ; erreurs 3,4/min). Seuils justifiés dans `t2_anomalies.py` |
-| **Bonus** | cache JSON : lecture ≈ 140 µs ; **×31** plus rapide qu'un fichier relu à chaque lecture (4,4 ms) mais **×0,05** face à un SQLite indexé en mémoire (7 µs) : le gain dépend de la lenteur de la source. Rétention 90 j brut / 400 j agrégé appliquée (`TS.ALTER`), rien supprimé |
+| **Bonus** | cache JSON : lecture ≈ 150 µs ; **×35** plus rapide qu'un fichier relu à chaque lecture (5,4 ms) mais **×0,05** face à un SQLite indexé en mémoire (8 µs ; les durées varient de quelques % d'une exécution à l'autre) : le gain dépend de la lenteur de la source. Rétention 90 j brut / 400 j agrégé appliquée (`TS.ALTER`), rien supprimé |
 
 ## 4. Décisions de modélisation (détail et alternatives : `rapport.pdf`, section A)
 - Panier = **HASH** + TTL glissant par script Lua (atomique) ; achat = `DEL`. Limiteur = compteur par minute (fenêtre fixe) ; fenêtre glissante (ZSET) implémentée pour comparer.

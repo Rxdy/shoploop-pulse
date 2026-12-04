@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>ShopLoop Pulse — Dossier technique</title>
+<style>
+@page { size: A4; margin: 17mm 17mm 17mm 17mm;
+  @bottom-left { content: "ShopLoop Pulse · Dossier technique · Groupe 1"; font: 7pt Inter; color: #8a94a3; }
+  @bottom-right { content: counter(page); font: 7pt Inter; color: #8a94a3; } }
+@page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+:root { --ink:#1c2430; --mut:#5b6675; --brand:#b4232a; --navy:#16314f; --line:#d5dbe4; --soft:#f4f6f9; --ok:#17673a; --pa:#9a5a00; }
+* { box-sizing: border-box; }
+body { font-family: Inter, "DejaVu Sans", sans-serif; font-size: 9.3pt; line-height: 1.5; color: var(--ink); margin: 0; }
+.cover { height: 297mm; background: var(--navy); color: #fff; padding: 38mm 24mm 24mm; page-break-after: always; position: relative; }
+.cover .k { color: #f3a6a9; font-weight: 600; letter-spacing: 1.5pt; font-size: 9pt; text-transform: uppercase; }
+.cover h1 { font-size: 40pt; line-height: 1.02; margin: 5mm 0 6mm; letter-spacing: -1pt; }
+.cover h1 span { color: #f3a6a9; }
+.cover .lead { font-size: 13pt; color: #c9d6e6; max-width: 135mm; line-height: 1.45; }
+.cover .meta { position: absolute; left: 24mm; right: 24mm; bottom: 24mm; border-top: .4pt solid #4b6785; padding-top: 5mm; font-size: 9.5pt; color: #c9d6e6; line-height: 1.7; }
+.cover .meta b { color: #fff; }
+.cover .band { position: absolute; left: 0; top: 0; width: 100%; height: 4mm; background: var(--brand); }
+h2 { font-size: 16pt; color: var(--navy); margin: 0 0 3mm; padding-top: 2mm; letter-spacing: -.3pt; break-before: page; }
+h2.nb { break-before: auto; margin-top: 8mm; }
+h2 .n { color: var(--brand); margin-right: 2mm; }
+h3 { font-size: 10.8pt; color: var(--navy); margin: 5mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.4mm; text-align: left; }
+ul { margin: 0 0 2.6mm 0; padding-left: 5mm; } li { margin-bottom: .8mm; }
+table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 3.2mm; font-size: 8.4pt; line-height: 1.4; break-inside: auto; }
+tr { break-inside: avoid; } tr:first-child { break-after: avoid; }
+th { background: var(--navy); color: #fff; text-align: left; font-weight: 600; padding: 1.4mm 2mm; border: .3pt solid var(--navy); }
+td { border: .3pt solid var(--line); padding: 1.3mm 2mm; vertical-align: top; }
+tr:nth-child(even) td { background: var(--soft); }
+td.c { text-align: center; } td.k { font-weight: 700; color: var(--navy); }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 7.6pt; background: #eceff4; padding: 0 .6mm; border-radius: .5mm; }
+pre { font-family: "DejaVu Sans Mono", monospace; font-size: 7.4pt; background: #1c2430; color: #e8edf4; padding: 3mm; border-radius: 1.5mm; white-space: pre-wrap; line-height: 1.45; margin: 1.5mm 0 3mm; break-inside: avoid; }
+.chip { display: inline-block; font-weight: 700; font-size: 7.6pt; padding: .2mm 2mm; border-radius: 3mm; background: #fbeacb; color: var(--pa); }
+.A { background: var(--brand); color: #fff; font-weight: 700; border-radius: .7mm; padding: 0 1.6mm; }
+.box { border-left: 1.4mm solid var(--brand); background: var(--soft); padding: 2.4mm 3.5mm; margin: 2mm 0 3.2mm; border-radius: 0 1.2mm 1.2mm 0; break-inside: avoid; }
+.box.navy { border-left-color: var(--navy); }
+.kpis { display: flex; gap: 3mm; margin: 2mm 0 4mm; }
+.kpi { flex: 1; border: .4pt solid var(--line); border-radius: 1.5mm; padding: 2.4mm 3mm; background: #fff; }
+.kpi b { display: block; font-size: 15pt; color: var(--navy); letter-spacing: -.3pt; line-height: 1.15; }
+.kpi span { font-size: 7.6pt; color: var(--mut); }
+.fig { margin: 2mm 0 3.5mm; break-inside: avoid; } .fig svg { width: 100%; height: auto; }
+.cap { font-size: 7.8pt; color: var(--mut); margin-top: .8mm; }
+.cols { display: flex; gap: 6mm; } .cols > div { flex: 1; }
+.toc { margin: 0; padding: 0; list-style: none; } .toc li { padding: 1.8mm 0; border-bottom: .3pt solid var(--line); font-size: 10.5pt; }
+.toc li span { color: var(--brand); font-weight: 700; display: inline-block; width: 9mm; }
+.note { color: var(--mut); font-size: 8pt; }
+</style></head><body>
+
+<section class="cover">
+  <div class="band"></div>
+  <div class="k">Évaluation · Management de la donnée · Groupe 1</div>
+  <h1>ShopLoop <span>Pulse</span></h1>
+  <div class="lead">Preuve de concept Redis Stack : paniers, limitation de débit, chiffre d'affaires et détection d'anomalies pour une plateforme e-commerce. Dossier technique : contexte, choix, mesures, gouvernance et limites.</div>
+  <div class="meta"><b>Alexis Carlier · Rudy Alves · Josselin Antony</b><br>Paradigme : clé-valeur et série temporelle (Redis Stack : RedisTimeSeries, RedisJSON)<br>Dépôt : <b>github.com/Rxdy/shoploop-pulse</b> · décembre 2026</div>
+</section>
+
+<h2 class="nb" style="break-before:auto; margin-top:0"><span class="n"></span>Sommaire</h2>
+<ol class="toc">
+<li><span>1</span>Contexte, objectifs et périmètre</li>
+<li><span>2</span>Les données et leurs défauts</li>
+<li><span>3</span>Architecture et modèle de données</li>
+<li><span>4</span>Chargement reproductible</li>
+<li><span>5</span>Requêtes imposées et résultats (R1, R2, T1, T2, bonus)</li>
+<li><span>6</span>Rôles, gouvernance et protection des données personnelles</li>
+<li><span>7</span>Positionnement par rapport au DAMA-DMBOK</li>
+<li><span>8</span>Persistance : ce qui survit à un arrêt</li>
+<li><span>9</span>Limites de Redis et matrice comparative</li>
+<li><span>10</span>Pourquoi clé-valeur et série temporelle cohabitent</li>
+<li><span>11</span>Écarts assumés, ce qui n'a pas été testé</li>
+<li><span>12</span>Reproduire, journal d'usage de l'IA, sources</li>
+</ol>
+<div class="box navy" style="margin-top:10mm"><b>Principe de l'équipe.</b> Tout chiffre de ce dossier est produit par un script du dépôt et déposé dans <code>resultats/</code> ; ce que nous n'avons pas testé est écrit « non testé ». Une cause n'est affirmée que si une expérience la prouve : l'une de nos hypothèses (la perte de données au <code>docker stop</code>) a d'ailleurs été prouvée seulement après vérification (section 8).</div>
+
+<h2><span class="n">1</span>Contexte, objectifs et périmètre</h2>
+<p>ShopLoop est une plateforme e-commerce généraliste (électronique, vêtements, maison, sport, livres, jouets) dont le système d'information repose aujourd'hui sur une seule base relationnelle et des exports CSV. La direction veut devenir « data-driven » et compare quatre paradigmes de stockage, chacun étudié par un groupe : clé-valeur et série temporelle (Redis), document (MongoDB), graphe (Neo4j) et vectoriel (Qdrant). Notre groupe réalise la preuve de concept Redis, puis la présente à un comité de pilotage qui doit pouvoir comparer les quatre : nos choix doivent être <b>justifiés</b>, nos données <b>mesurées</b>, nos limites <b>assumées</b>.</p>
+<h3>Besoins métier couverts</h3>
+<table>
+<tr><th style="width:22%">Besoin</th><th>Question posée à la donnée</th><th style="width:20%">Requête</th></tr>
+<tr><td class="k">Paniers et sessions</td><td>Quel est le contenu courant du panier de chaque session, avec expiration automatique après 30 minutes d'inactivité ?</td><td>R1</td></tr>
+<tr><td class="k">Limitation de débit</td><td>Comment limiter chaque session à N recherches par minute, et choisir N ?</td><td>R2</td></tr>
+<tr><td class="k">Ventes dans le temps</td><td>Quel est le chiffre d'affaires par heure et sa moyenne glissante sur 24 heures ?</td><td>T1</td></tr>
+<tr><td class="k">Trafic et incidents</td><td>Quand ont eu lieu le trafic exceptionnel (vente flash) et l'incident technique (panne) ?</td><td>T2</td></tr>
+<tr><td class="k">Bonus</td><td>Un cache de fiches produits avec expiration gagne-t-il en latence ? Quelle rétention pour les séries ?</td><td>bonus</td></tr>
+</table>
+<h3>Ce que le dossier livre</h3>
+<ul>
+<li>Un code rejouable (<code>src/</code>, <code>run_all.sh</code>) et une interface web de démonstration (<code>app/</code>, conteneur Docker).</li>
+<li>Un document de 2 pages (<code>rapport.pdf</code>) : modélisation, RACI et règle d'accès, positionnement DMBOK, limites.</li>
+<li>Ce dossier technique, le dictionnaire de données, la colonne de la matrice comparative et les notes d'oral (<code>docs/</code>), le diaporama (<code>diaporama.pptx</code> et <code>.pdf</code>).</li>
+</ul>
+<h3>Rôles dans le groupe</h3>
+<p>Trois référents, sans exclusivité : <i>data engineer</i> (modèle, chargement, requêtes, démonstration), <i>data steward</i> (dictionnaire, traitement des défauts) et <i>responsable gouvernance et restitution</i> (RACI, règle d'accès, positionnement DMBOK, document, oral). Chaque membre peut répondre sur l'ensemble du travail.</p>
+
+<h2><span class="n">2</span>Les données et leurs défauts</h2>
+<p>Le jeu est commun aux quatre groupes. Il est volontairement imparfait : doublons, formats hétérogènes, valeurs aberrantes, références orphelines. Les fichiers sources ne sont <b>jamais modifiés</b> ; le chargement lit, nettoie et écrit dans Redis. Les fichiers de l'enseignant ne sont pas publiés avec le dépôt (<code>data/README.md</code> explique comment les placer).</p>
+<div class="kpis">
+<div class="kpi"><b>147 023</b><span>événements de navigation (septembre 2026)</span></div>
+<div class="kpi"><b>8 000</b><span>commandes uniques (mars à septembre 2026)</span></div>
+<div class="kpi"><b>43 140</b><span>minutes de métriques sur 43 200 attendues</span></div>
+</div>
+<p>Fichiers utilisés par notre PoC : <code>events.csv</code> (paniers, limiteur), <code>orders.csv</code> et <code>order_items.csv</code> (CA), <code>site_metrics.csv</code> (anomalies), <code>products.json</code> (cache et référentiel de produits), <code>users.csv</code> (seulement pour signaler les clients inconnus ; aucune donnée personnelle n'est écrite dans Redis).</p>
+<h3>Défauts repérés et traitement (chaque ligne est un compteur dans <code>rapport_qualite.json</code>)</h3>
+<table>
+<tr><th style="width:11%">Fichier</th><th style="width:34%">Défaut</th><th style="width:10%">Nombre</th><th>Traitement et raison</th></tr>
+<tr><td>events</td><td><code>event_id</code> en double (copie exacte)</td><td>100</td><td>Supprimé : copie intégrale d'une ligne.</td></tr>
+<tr><td>events</td><td><code>purchase</code> identiques à ids consécutifs</td><td>235</td><td><b>Conservés.</b> Un événement par <i>unité</i> achetée (add ×2 puis purchase ×2 à la même seconde). Dédoublonner sur le contenu aurait supprimé 235 achats réels.</td></tr>
+<tr><td>events</td><td>ordre chronologique non respecté</td><td>51</td><td>Tri par (<code>ts</code>, <code>event_id</code>) : le panier dépend de l'ordre.</td></tr>
+<tr><td>events</td><td>produit absent du catalogue (<code>P9xxx</code>)</td><td>502</td><td>Add (45) et remove (13) ignorés et comptés ; <code>purchase</code> (11) vide quand même le panier ; <code>page_view</code> (433) compte comme activité de session.</td></tr>
+<tr><td>events</td><td><code>remove_from_cart</code> sans add préalable</td><td>5</td><td>Sans effet, comptés.</td></tr>
+<tr><td>orders</td><td>lignes en double exact</td><td>30</td><td>Supprimées : 8 000 commandes uniques.</td></tr>
+<tr><td>orders</td><td>date au format <code>jj/mm/aaaa hh:mm</code></td><td>422</td><td>Convertie. Jour d'abord prouvé : 253 valeurs ont un premier champ &gt; 12, aucune un second &gt; 12. Piège évité : un tri alphabétique donne « 31/08 » comme maximum et fait croire que les commandes s'arrêtent en août.</td></tr>
+<tr><td>orders</td><td>statut en casse mixte</td><td>228</td><td>Ramené en minuscules.</td></tr>
+<tr><td>orders</td><td><code>total_amount</code> ≠ somme des lignes</td><td>153</td><td><b>Conservé avec drapeau</b> : le montant d'en-tête fait foi, l'écart sur le CA est de 5 743,31 € sur 3,67 M€ (0,16 %). À arbitrer par un data owner dans la réalité.</td></tr>
+<tr><td>orders</td><td>client absent de <code>users.csv</code></td><td>74</td><td>Conservé avec drapeau, sans effet sur le CA.</td></tr>
+<tr><td>items</td><td>quantités négatives</td><td>11</td><td>Drapeau, sans effet : T1 n'utilise pas les lignes.</td></tr>
+<tr><td>metrics</td><td>latences sentinelles (−1, 99999)</td><td>12</td><td>L'échantillon de latence n'est pas écrit ; les 3 autres mesures de la minute sont gardées.</td></tr>
+<tr><td>metrics</td><td>minutes manquantes</td><td>60</td><td>Non comblées : un trou reste un trou ; aucune n'est dans une plage d'anomalie.</td></tr>
+</table>
+<div class="box"><b>Convention de temps.</b> Les fichiers n'ont pas de fuseau : toutes les heures sont lues comme <b>UTC</b>, ce qui évite tout décalage au passage à l'heure d'été dans les buckets horaires.</div>
+
+<h2><span class="n">3</span>Architecture et modèle de données</h2>
+<p>Redis n'est pas la source de vérité : c'est une couche d'état et d'agrégats <i>à côté</i> des fichiers (en production : de la base relationnelle). Le flux est à sens unique, la base se reconstruit en 4 secondes.</p>
+<div class="fig"><svg viewBox="0 0 700 215" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="9.5">
+<defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#5b6675"/></marker></defs>
+<rect x="4" y="12" width="150" height="190" rx="6" fill="#f4f6f9" stroke="#d5dbe4"/>
+<text x="79" y="30" text-anchor="middle" font-weight="700" fill="#16314f">Sources (fichiers CSV)</text>
+<rect x="16" y="42" width="126" height="40" rx="4" fill="#fff" stroke="#16314f"/><text x="79" y="60" text-anchor="middle">events.csv</text><text x="79" y="73" text-anchor="middle" fill="#5b6675" font-size="8.5">147 023 événements</text>
+<rect x="16" y="92" width="126" height="40" rx="4" fill="#fff" stroke="#16314f"/><text x="79" y="110" text-anchor="middle">orders.csv + items</text><text x="79" y="123" text-anchor="middle" fill="#5b6675" font-size="8.5">8 000 commandes</text>
+<rect x="16" y="142" width="126" height="40" rx="4" fill="#fff" stroke="#16314f"/><text x="79" y="160" text-anchor="middle">site_metrics.csv</text><text x="79" y="173" text-anchor="middle" fill="#5b6675" font-size="8.5">43 140 minutes</text>
+<rect x="190" y="12" width="120" height="190" rx="6" fill="#fff" stroke="#b4232a" stroke-width="1.4"/>
+<text x="250" y="30" text-anchor="middle" font-weight="700" fill="#b4232a">load.py</text>
+<text x="250" y="52" text-anchor="middle">nettoyage</text><text x="250" y="66" text-anchor="middle" fill="#5b6675" font-size="8.5">doublons, ordre, dates,</text><text x="250" y="78" text-anchor="middle" fill="#5b6675" font-size="8.5">statuts, orphelins</text>
+<text x="250" y="102" text-anchor="middle">règles de compaction</text><text x="250" y="114" text-anchor="middle" fill="#5b6675" font-size="8.5">créées avant l'ingestion</text>
+<text x="250" y="138" text-anchor="middle">scripts Lua</text><text x="250" y="150" text-anchor="middle" fill="#5b6675" font-size="8.5">panier, limiteur (atomiques)</text>
+<text x="250" y="176" text-anchor="middle">rapport_qualite.json</text><text x="250" y="188" text-anchor="middle" fill="#5b6675" font-size="8.5">tout défaut est compté</text>
+<rect x="346" y="12" width="210" height="190" rx="6" fill="#f4f6f9" stroke="#16314f" stroke-width="1.4"/>
+<text x="451" y="30" text-anchor="middle" font-weight="700" fill="#16314f">Redis Stack 7.4</text>
+<rect x="358" y="42" width="186" height="66" rx="4" fill="#fff" stroke="#d5dbe4"/><text x="451" y="58" text-anchor="middle" font-weight="700">État (clé-valeur)</text>
+<text x="451" y="74" text-anchor="middle" font-size="8.5">cart:{session}  HASH · TTL 30 min</text><text x="451" y="87" text-anchor="middle" font-size="8.5">rl:search:{session}:{minute}  STRING · TTL 60 s</text><text x="451" y="100" text-anchor="middle" font-size="8.5">cache:product:{id}  JSON · TTL 5 min</text>
+<rect x="358" y="118" width="186" height="76" rx="4" fill="#fff" stroke="#d5dbe4"/><text x="451" y="134" text-anchor="middle" font-weight="700">Historique (TimeSeries)</text>
+<text x="451" y="150" text-anchor="middle" font-size="8.5">ca:orders · orders:count  → compaction 1 h</text><text x="451" y="163" text-anchor="middle" font-size="8.5">ca:hour:ma24 (moyenne 24 h)</text><text x="451" y="176" text-anchor="middle" font-size="8.5">site:requests · latency_ms · errors · sessions</text><text x="451" y="188" text-anchor="middle" font-size="8.5">rétention 90 j brut / 400 j agrégé</text>
+<rect x="592" y="42" width="102" height="52" rx="6" fill="#fff" stroke="#16314f"/><text x="643" y="62" text-anchor="middle" font-weight="700">Interface web</text><text x="643" y="76" text-anchor="middle" font-size="8.5">conteneur eval-web</text><text x="643" y="88" text-anchor="middle" font-size="8.5">:8080</text>
+<rect x="592" y="118" width="102" height="52" rx="6" fill="#fff" stroke="#16314f"/><text x="643" y="138" text-anchor="middle" font-weight="700">Comptes ACL</text><text x="643" y="152" text-anchor="middle" font-size="8.5">app_paniers · analyste</text><text x="643" y="164" text-anchor="middle" font-size="8.5">jamais default</text>
+<path d="M154 107 H188" stroke="#5b6675" stroke-width="1.3" marker-end="url(#ar)"/><path d="M310 107 H344" stroke="#5b6675" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M556 68 H590" stroke="#5b6675" stroke-width="1.3" marker-end="url(#ar)"/><path d="M556 144 H590" stroke="#5b6675" stroke-width="1.3" marker-end="url(#ar)"/>
+</svg><div class="cap">Figure 1 — Flux de données du PoC : fichiers sources, chargement nettoyé, Redis Stack (état et historique), interface et comptes.</div></div>
+<h3>Pourquoi Redis pour ces besoins</h3>
+<p>Les quatre requêtes s'adressent à la donnée par <b>une clé exacte</b> (le panier de la session S) ou par <b>une plage de temps</b> (le CA entre deux dates), sans jointure ni requête ad hoc. C'est le cas d'usage d'une base clé-valeur en mémoire (latence en microsecondes, expiration native, scripts atomiques) et d'une base de séries temporelles (agrégation par intervalle, compaction, rétention).</p>
+<h3>Familles de clés</h3>
+<table>
+<tr><th style="width:26%">Clé</th><th style="width:11%">Type</th><th>Sens et origine</th><th style="width:15%">Durée de vie</th></tr>
+<tr><td><code>cart:{session}</code></td><td>HASH</td><td>Panier : champ = produit, valeur = quantité. Origine : <code>events.csv</code>. Un panier vide n'existe pas.</td><td>TTL 1 800 s, renouvelé à chaque événement</td></tr>
+<tr><td><code>rl:search:{session}:{minute}</code></td><td>STRING</td><td>Compteur de recherches de la fenêtre d'une minute (borne N = 5).</td><td>TTL 60 s</td></tr>
+<tr><td><code>ca:orders</code>, <code>orders:count</code></td><td>TimeSeries</td><td>Un point par commande (montant, puis 1). Doublons : politique <b>SUM</b>. Labels <code>site, metric, level</code>.</td><td>à fixer (rétention)</td></tr>
+<tr><td><code>ca:hour</code>, <code>orders:count:hour</code></td><td>TimeSeries</td><td>CA et nombre de commandes par heure, remplis par règle de compaction SUM.</td><td>idem</td></tr>
+<tr><td><code>ca:hour:ma24</code></td><td>TimeSeries</td><td>Moyenne glissante 24 h du CA horaire (heures vides = 0).</td><td>idem</td></tr>
+<tr><td><code>site:requests, latency_ms, errors, sessions</code></td><td>TimeSeries</td><td>Métriques à la minute (labels). Origine : <code>site_metrics.csv</code>.</td><td>90 j (brut)</td></tr>
+<tr><td><code>site:*:1h</code></td><td>TimeSeries</td><td>Agrégats horaires : requêtes SUM, latence AVG, erreurs SUM, sessions MAX.</td><td>400 j</td></tr>
+<tr><td><code>cache:product:{id}</code></td><td>JSON</td><td>Fiche produit en cache (bonus).</td><td>TTL 300 s</td></tr>
+<tr><td><code>meta:load</code></td><td>HASH</td><td>Date, TTL et taille d'échantillon du dernier chargement (traçabilité).</td><td>permanent</td></tr>
+</table>
+<h3>Choix de modélisation et alternatives écartées</h3>
+<table>
+<tr><th style="width:15%">Objet</th><th style="width:38%">Choix et raison</th><th>Alternatives écartées</th></tr>
+<tr><td class="k">Panier</td><td>HASH + TTL glissant par script Lua atomique (<code>HINCRBY</code> + <code>EXPIRE</code>) : une clé par session, quantité mise à jour sans lecture-écriture, expiration sur le panier entier. L'achat fait un <code>DEL</code>.</td><td>STRING JSON : lecture-modification-écriture non atomique. LIST d'événements : à rejouer à chaque lecture. RedisJSON : imbrication inutile ici. <code>HEXPIRE</code> (Redis 7.4) : expire un champ, pas le panier.</td></tr>
+<tr><td class="k">Limiteur</td><td>Compteur par minute (fenêtre fixe) : test + <code>INCR</code> + <code>EXPIRE 60</code> dans un script Lua. Une clé par session et par minute, qui s'éteint seule.</td><td>Fenêtre glissante (ZSET), implémentée pour comparer : plus exacte mais coûte O(N) par session.</td></tr>
+<tr><td class="k">CA</td><td>Série brute (une commande = un point, doublons SUM) + compaction SUM 1 h <b>créée avant l'ingestion</b> (sinon les points déjà écrits ne sont pas compactés). Nombre de commandes dans une série à part.</td><td>Une STRING par heure (ni plage, ni agrégation). Un point par heure écrit par script (le brut est perdu). <code>COUNT</code> de compaction (compterait les points, pas les commandes).</td></tr>
+<tr><td class="k">Métriques</td><td>4 séries à labels, compaction 1 h avec l'agrégat qui convient à chaque mesure ; sentinelles non écrites.</td><td>Une seule série multi-valeurs (impossible) ; interpolation des trous (inventerait de la donnée).</td></tr>
+</table>
+
+<h2><span class="n">4</span>Chargement reproductible</h2>
+<p><code>load.py</code> charge tout depuis les fichiers, de façon rejouable : il purge <b>uniquement</b> les clés du PoC (préfixes déclarés dans <code>common.KEY_PREFIXES</code>), recrée les séries et les règles de compaction, rejoue les événements dans l'ordre et écrit <code>resultats/rapport_qualite.json</code>. Toutes les règles de nettoyage vivent dans <code>common.py</code> : le chargement, l'interface et la vérification partagent le même code.</p>
+<ul>
+<li><b>Panier.</b> Les événements triés sont rejoués avec le script Lua de production : <code>add_to_cart</code> +1, <code>remove_from_cart</code> −1 (jamais sous zéro), <code>purchase</code> supprime la clé. Chaque événement de la session renouvelle le TTL.</li>
+<li><b>Résultat du rejeu.</b> 6 198 paniers non vides, 9 100 unités, 8 au maximum par panier ; TTL ≈ 1 796 s juste après le chargement. Ingestion complète : environ 4 secondes pour 147 023 événements.</li>
+<li><b>Contre-vérification.</b> <code>verify.py</code> recalcule en Python pur, sans passer par Redis ni par les scripts Lua, les paniers, le CA et les anomalies, et compare : <b>15 contrôles, tous PASS</b> (dernière exécution de <code>run_all.sh</code>).</li>
+<li><b>Particularité de temps réel.</b> Les événements datent de septembre mais le TTL court en temps réel : les paniers du jeu expirent 30 minutes après le chargement. Les résultats sont donc figés dans <code>resultats/</code> et l'expiration est démontrée avec un TTL court (5 s) sur le même code Lua.</li>
+</ul>
+
+<h2><span class="n">5</span>Requêtes imposées et résultats</h2>
+<h3>R1 — Paniers et expiration</h3>
+<p>Le panier courant de chaque session se reconstitue en rejouant <code>add_to_cart</code> moins <code>remove_from_cart</code>, vidé après <code>purchase</code>, avec expiration automatique après 30 minutes d'inactivité.</p>
+<div class="kpis">
+<div class="kpi"><b>6 198</b><span>paniers non vides en fin de rejeu</span></div>
+<div class="kpi"><b>9 100</b><span>unités en paniers (max 8 par panier)</span></div>
+<div class="kpi"><b>1 800 s</b><span>TTL, renouvelé à chaque événement</span></div>
+</div>
+<p><b>Démonstration de l'expiration</b> (TTL réglé à 5 s, même script Lua que la production) :</p>
+<table>
+<tr><th style="width:55%">Étape</th><th>Contenu du panier</th><th style="width:12%">TTL</th></tr>
+<tr><td>2 × <code>add</code> P0001 puis 1 × <code>add</code> P0002</td><td>P0001 : 2, P0002 : 1</td><td class="c">5 s</td></tr>
+<tr><td><code>remove</code> P0001 (quantité 2 → 1)</td><td>P0001 : 1, P0002 : 1</td><td class="c">5 s</td></tr>
+<tr><td>une <code>page_view</code> : le TTL repart</td><td>inchangé</td><td class="c">5 s</td></tr>
+<tr><td>6 s sans activité</td><td>la clé n'existe plus (<code>EXISTS</code> = 0)</td><td class="c">—</td></tr>
+</table>
+<p>Choix du délai : les sessions durent au plus 43 minutes et l'écart maximal entre deux événements d'une session est de 120 s ; un TTL de 30 minutes ne coupe donc jamais une session active.</p>
+
+<h3>R2 — Limitation de débit : choisir N</h3>
+<p>Le débit est limité à N recherches par minute et par session. Pour choisir N, nous avons mesuré le comportement réel : sur <b>18 707</b> couples session-minute contenant au moins une recherche, 18 093 en comptent une, 605 deux, 9 trois, <b>aucun plus</b>. Un humain ne dépasse jamais 3 recherches par minute dans ces données.</p>
+<div class="cols"><div>
+<p><b>N = 5</b> laisse une marge de deux au-dessus du maximum observé (aucun refus sur le rejeu des 19 330 recherches du jeu) tout en bloquant une rafale automatisée. Refuser dès N = 2 pénaliserait 9 recherches légitimes ; N = 1 en refuserait 623 (3,2 %).</p>
+<p><b>Cas accepté et cas refusé</b> (rafale de 7 recherches en 3 s) : les 5 premières sont acceptées, la 6ᵉ et la 7ᵉ refusées ; après la fenêtre, une recherche est de nouveau acceptée.</p></div>
+<div class="fig"><svg viewBox="0 0 340 110" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="9"><text x="30" y="21" text-anchor="end" fill="#16314f" font-weight="700">N=1</text><rect x="36" y="8" width="190.0" height="17" fill="#16314f"/><text x="230.0" y="21" fill="#5b6675">623 refus (3,223 %)</text><text x="30" y="46" text-anchor="end" fill="#16314f" font-weight="700">N=2</text><rect x="36" y="33" width="2.7" height="17" fill="#16314f"/><text x="42.7" y="46" fill="#5b6675">9 refus (0,047 %)</text><text x="30" y="71" text-anchor="end" fill="#16314f" font-weight="700">N=3</text><rect x="36" y="58" width="1.5" height="17" fill="#16314f"/><text x="41.5" y="71" fill="#5b6675">0 refus (0,0 %)</text><text x="30" y="96" text-anchor="end" fill="#16314f" font-weight="700">N=5</text><rect x="36" y="83" width="1.5" height="17" fill="#b4232a"/><text x="41.5" y="96" fill="#5b6675">0 refus (0,0 %)</text></svg><div class="cap">Figure 2 — Recherches refusées sur le jeu selon N (le choix retenu est en rouge).</div></div></div>
+<div class="box navy"><b>Fenêtre fixe contre fenêtre glissante.</b> Mesuré : 10 requêtes envoyées en 2 s à cheval sur deux minutes sont <b>toutes acceptées</b> par la fenêtre fixe (5 + 5), contre 5 pour la fenêtre glissante. Nous gardons la fenêtre fixe (une clé, un script, coût constant) et assumons le défaut : à cheval sur deux minutes, la limite effective est de 2N.</div>
+
+<h3>T1 — Chiffre d'affaires par heure et moyenne glissante</h3>
+<p>Les commandes sont ingérées comme série temporelle (<code>ca:orders</code>). La compaction produit le CA par heure ; la moyenne glissante sur 24 heures est calculée côté client sur <code>TS.RANGE … AGGREGATION sum 3600000 EMPTY</code> (les heures sans commande valent 0, sinon la moyenne serait faussée) puis rangée dans <code>ca:hour:ma24</code>.</p>
+<div class="kpis">
+<div class="kpi"><b>3 671 079,99 €</b><span>CA retenu</span></div>
+<div class="kpi"><b>7 038</b><span>commandes</span></div>
+<div class="kpi"><b>5 135</b><span>heures, dont 1 952 sans commande</span></div>
+</div>
+<div class="fig"><svg viewBox="0 0 700 190" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="9"><line x1="44" x2="700" y1="164.0" y2="164.0" stroke="#d5dbe4" stroke-width=".6"/><text x="40" y="167.0" text-anchor="end" fill="#5b6675">0</text><line x1="44" x2="700" y1="138.3" y2="138.3" stroke="#d5dbe4" stroke-width=".6"/><text x="40" y="141.3" text-anchor="end" fill="#5b6675">20 000</text><line x1="44" x2="700" y1="112.7" y2="112.7" stroke="#d5dbe4" stroke-width=".6"/><text x="40" y="115.7" text-anchor="end" fill="#5b6675">40 000</text><line x1="44" x2="700" y1="87.0" y2="87.0" stroke="#d5dbe4" stroke-width=".6"/><text x="40" y="90.0" text-anchor="end" fill="#5b6675">60 000</text><line x1="44" x2="700" y1="61.3" y2="61.3" stroke="#d5dbe4" stroke-width=".6"/><text x="40" y="64.3" text-anchor="end" fill="#5b6675">80 000</text><line x1="44" x2="700" y1="35.7" y2="35.7" stroke="#d5dbe4" stroke-width=".6"/><text x="40" y="38.7" text-anchor="end" fill="#5b6675">100 000</text><line x1="44" x2="700" y1="10.0" y2="10.0" stroke="#d5dbe4" stroke-width=".6"/><text x="40" y="13.0" text-anchor="end" fill="#5b6675">120 000</text><rect x="44.00" y="146.20" width="2.44" height="17.80" fill="#16314f"/><rect x="47.04" y="144.35" width="2.44" height="19.65" fill="#16314f"/><rect x="50.07" y="153.38" width="2.44" height="10.62" fill="#16314f"/><rect x="53.11" y="117.61" width="2.44" height="46.39" fill="#16314f"/><rect x="56.15" y="148.15" width="2.44" height="15.85" fill="#16314f"/><rect x="59.19" y="151.93" width="2.44" height="12.07" fill="#16314f"/><rect x="62.22" y="149.37" width="2.44" height="14.63" fill="#16314f"/><rect x="65.26" y="150.09" width="2.44" height="13.91" fill="#16314f"/><rect x="68.30" y="147.54" width="2.44" height="16.46" fill="#16314f"/><rect x="71.34" y="148.43" width="2.44" height="15.57" fill="#16314f"/><rect x="74.37" y="155.13" width="2.44" height="8.87" fill="#16314f"/><rect x="77.41" y="153.14" width="2.44" height="10.86" fill="#16314f"/><rect x="80.45" y="141.80" width="2.44" height="22.20" fill="#16314f"/><rect x="83.49" y="150.50" width="2.44" height="13.50" fill="#16314f"/><rect x="86.52" y="153.78" width="2.44" height="10.22" fill="#16314f"/><rect x="89.56" y="143.06" width="2.44" height="20.94" fill="#16314f"/><rect x="92.60" y="142.93" width="2.44" height="21.07" fill="#16314f"/><rect x="95.64" y="149.04" width="2.44" height="14.96" fill="#16314f"/><rect x="98.67" y="138.37" width="2.44" height="25.63" fill="#16314f"/><rect x="101.71" y="148.90" width="2.44" height="15.10" fill="#16314f"/><rect x="104.75" y="133.46" width="2.44" height="30.54" fill="#16314f"/><rect x="107.79" y="146.67" width="2.44" height="17.33" fill="#16314f"/><rect x="110.82" y="140.31" width="2.44" height="23.69" fill="#16314f"/><rect x="113.86" y="149.04" width="2.44" height="14.96" fill="#16314f"/><rect x="116.90" y="148.62" width="2.44" height="15.38" fill="#16314f"/><rect x="119.93" y="150.73" width="2.44" height="13.27" fill="#16314f"/><rect x="122.97" y="142.94" width="2.44" height="21.06" fill="#16314f"/><rect x="126.01" y="129.32" width="2.44" height="34.68" fill="#16314f"/><rect x="129.05" y="147.02" width="2.44" height="16.98" fill="#16314f"/><rect x="132.08" y="149.81" width="2.44" height="14.19" fill="#16314f"/><rect x="135.12" y="136.13" width="2.44" height="27.87" fill="#16314f"/><rect x="138.16" y="142.87" width="2.44" height="21.13" fill="#16314f"/><rect x="141.20" y="147.16" width="2.44" height="16.84" fill="#16314f"/><rect x="144.23" y="150.89" width="2.44" height="13.11" fill="#16314f"/><rect x="147.27" y="152.21" width="2.44" height="11.79" fill="#16314f"/><rect x="150.31" y="151.09" width="2.44" height="12.91" fill="#16314f"/><rect x="153.35" y="147.50" width="2.44" height="16.50" fill="#16314f"/><rect x="156.38" y="138.21" width="2.44" height="25.79" fill="#16314f"/><rect x="159.42" y="141.71" width="2.44" height="22.29" fill="#16314f"/><rect x="162.46" y="144.11" width="2.44" height="19.89" fill="#16314f"/><rect x="165.50" y="141.30" width="2.44" height="22.70" fill="#16314f"/><rect x="168.53" y="146.46" width="2.44" height="17.54" fill="#16314f"/><rect x="171.57" y="135.86" width="2.44" height="28.14" fill="#16314f"/><rect x="174.61" y="131.39" width="2.44" height="32.61" fill="#16314f"/><rect x="177.64" y="144.37" width="2.44" height="19.63" fill="#16314f"/><rect x="180.68" y="143.23" width="2.44" height="20.77" fill="#16314f"/><rect x="183.72" y="141.88" width="2.44" height="22.12" fill="#16314f"/><rect x="186.76" y="141.09" width="2.44" height="22.91" fill="#16314f"/><rect x="189.79" y="136.07" width="2.44" height="27.93" fill="#16314f"/><rect x="192.83" y="127.96" width="2.44" height="36.04" fill="#16314f"/><rect x="195.87" y="137.35" width="2.44" height="26.65" fill="#16314f"/><rect x="198.91" y="131.48" width="2.44" height="32.52" fill="#16314f"/><rect x="201.94" y="142.42" width="2.44" height="21.58" fill="#16314f"/><rect x="204.98" y="148.32" width="2.44" height="15.68" fill="#16314f"/><rect x="208.02" y="145.88" width="2.44" height="18.12" fill="#16314f"/><rect x="211.06" y="148.46" width="2.44" height="15.54" fill="#16314f"/><rect x="214.09" y="148.28" width="2.44" height="15.72" fill="#16314f"/><rect x="217.13" y="150.12" width="2.44" height="13.88" fill="#16314f"/><rect x="220.17" y="152.20" width="2.44" height="11.80" fill="#16314f"/><rect x="223.21" y="141.71" width="2.44" height="22.29" fill="#16314f"/><rect x="226.24" y="149.37" width="2.44" height="14.63" fill="#16314f"/><rect x="229.28" y="140.24" width="2.44" height="23.76" fill="#16314f"/><rect x="232.32" y="147.25" width="2.44" height="16.75" fill="#16314f"/><rect x="235.36" y="145.50" width="2.44" height="18.50" fill="#16314f"/><rect x="238.39" y="145.73" width="2.44" height="18.27" fill="#16314f"/><rect x="241.43" y="143.24" width="2.44" height="20.76" fill="#16314f"/><rect x="244.47" y="141.25" width="2.44" height="22.75" fill="#16314f"/><rect x="247.50" y="136.96" width="2.44" height="27.04" fill="#16314f"/><rect x="250.54" y="143.65" width="2.44" height="20.35" fill="#16314f"/><rect x="253.58" y="147.62" width="2.44" height="16.38" fill="#16314f"/><rect x="256.62" y="147.94" width="2.44" height="16.06" fill="#16314f"/><rect x="259.65" y="144.07" width="2.44" height="19.93" fill="#16314f"/><rect x="262.69" y="149.56" width="2.44" height="14.44" fill="#16314f"/><rect x="265.73" y="143.91" width="2.44" height="20.09" fill="#16314f"/><rect x="268.77" y="144.66" width="2.44" height="19.34" fill="#16314f"/><rect x="271.80" y="141.87" width="2.44" height="22.13" fill="#16314f"/><rect x="274.84" y="144.69" width="2.44" height="19.31" fill="#16314f"/><rect x="277.88" y="141.10" width="2.44" height="22.90" fill="#16314f"/><rect x="280.92" y="151.49" width="2.44" height="12.51" fill="#16314f"/><rect x="283.95" y="147.60" width="2.44" height="16.40" fill="#16314f"/><rect x="286.99" y="148.30" width="2.44" height="15.70" fill="#16314f"/><rect x="290.03" y="137.95" width="2.44" height="26.05" fill="#16314f"/><rect x="293.07" y="144.44" width="2.44" height="19.56" fill="#16314f"/><rect x="296.10" y="140.10" width="2.44" height="23.90" fill="#16314f"/><rect x="299.14" y="146.21" width="2.44" height="17.79" fill="#16314f"/><rect x="302.18" y="150.20" width="2.44" height="13.80" fill="#16314f"/><rect x="305.21" y="146.01" width="2.44" height="17.99" fill="#16314f"/><rect x="308.25" y="148.58" width="2.44" height="15.42" fill="#16314f"/><rect x="311.29" y="110.65" width="2.44" height="53.35" fill="#16314f"/><rect x="314.33" y="137.45" width="2.44" height="26.55" fill="#16314f"/><rect x="317.36" y="153.60" width="2.44" height="10.40" fill="#16314f"/><rect x="320.40" y="138.96" width="2.44" height="25.04" fill="#16314f"/><rect x="323.44" y="143.26" width="2.44" height="20.74" fill="#16314f"/><rect x="326.48" y="141.05" width="2.44" height="22.95" fill="#16314f"/><rect x="329.51" y="140.57" width="2.44" height="23.43" fill="#16314f"/><rect x="332.55" y="149.86" width="2.44" height="14.14" fill="#16314f"/><rect x="335.59" y="134.69" width="2.44" height="29.31" fill="#16314f"/><rect x="338.63" y="150.88" width="2.44" height="13.12" fill="#16314f"/><rect x="341.66" y="143.23" width="2.44" height="20.77" fill="#16314f"/><rect x="344.70" y="144.21" width="2.44" height="19.79" fill="#16314f"/><rect x="347.74" y="150.48" width="2.44" height="13.52" fill="#16314f"/><rect x="350.78" y="128.63" width="2.44" height="35.37" fill="#16314f"/><rect x="353.81" y="141.13" width="2.44" height="22.87" fill="#16314f"/><rect x="356.85" y="124.46" width="2.44" height="39.54" fill="#16314f"/><rect x="359.89" y="143.11" width="2.44" height="20.89" fill="#16314f"/><rect x="362.93" y="135.69" width="2.44" height="28.31" fill="#16314f"/><rect x="365.96" y="133.73" width="2.44" height="30.27" fill="#16314f"/><rect x="369.00" y="145.11" width="2.44" height="18.89" fill="#16314f"/><rect x="372.04" y="146.24" width="2.44" height="17.76" fill="#16314f"/><rect x="375.07" y="147.95" width="2.44" height="16.05" fill="#16314f"/><rect x="378.11" y="155.67" width="2.44" height="8.33" fill="#16314f"/><rect x="381.15" y="138.82" width="2.44" height="25.18" fill="#16314f"/><rect x="384.19" y="146.95" width="2.44" height="17.05" fill="#16314f"/><rect x="387.22" y="147.67" width="2.44" height="16.33" fill="#16314f"/><rect x="390.26" y="142.97" width="2.44" height="21.03" fill="#16314f"/><rect x="393.30" y="148.05" width="2.44" height="15.95" fill="#16314f"/><rect x="396.34" y="136.29" width="2.44" height="27.71" fill="#16314f"/><rect x="399.37" y="150.07" width="2.44" height="13.93" fill="#16314f"/><rect x="402.41" y="151.40" width="2.44" height="12.60" fill="#16314f"/><rect x="405.45" y="148.48" width="2.44" height="15.52" fill="#16314f"/><rect x="408.49" y="131.58" width="2.44" height="32.42" fill="#16314f"/><rect x="411.52" y="142.08" width="2.44" height="21.92" fill="#16314f"/><rect x="414.56" y="137.68" width="2.44" height="26.32" fill="#16314f"/><rect x="417.60" y="130.12" width="2.44" height="33.88" fill="#16314f"/><rect x="420.64" y="144.55" width="2.44" height="19.45" fill="#16314f"/><rect x="423.67" y="153.94" width="2.44" height="10.06" fill="#16314f"/><rect x="426.71" y="140.47" width="2.44" height="23.53" fill="#16314f"/><rect x="429.75" y="150.17" width="2.44" height="13.83" fill="#16314f"/><rect x="432.79" y="142.48" width="2.44" height="21.52" fill="#16314f"/><rect x="435.82" y="137.25" width="2.44" height="26.75" fill="#16314f"/><rect x="438.86" y="154.39" width="2.44" height="9.61" fill="#16314f"/><rect x="441.90" y="141.96" width="2.44" height="22.04" fill="#16314f"/><rect x="444.93" y="145.27" width="2.44" height="18.73" fill="#16314f"/><rect x="447.97" y="135.05" width="2.44" height="28.95" fill="#16314f"/><rect x="451.01" y="150.08" width="2.44" height="13.92" fill="#16314f"/><rect x="454.05" y="137.61" width="2.44" height="26.39" fill="#16314f"/><rect x="457.08" y="148.42" width="2.44" height="15.58" fill="#16314f"/><rect x="460.12" y="116.00" width="2.44" height="48.00" fill="#16314f"/><rect x="463.16" y="140.45" width="2.44" height="23.55" fill="#16314f"/><rect x="466.20" y="138.73" width="2.44" height="25.27" fill="#16314f"/><rect x="469.23" y="155.62" width="2.44" height="8.38" fill="#16314f"/><rect x="472.27" y="147.53" width="2.44" height="16.47" fill="#16314f"/><rect x="475.31" y="146.54" width="2.44" height="17.46" fill="#16314f"/><rect x="478.35" y="148.58" width="2.44" height="15.42" fill="#16314f"/><rect x="481.38" y="137.71" width="2.44" height="26.29" fill="#16314f"/><rect x="484.42" y="142.09" width="2.44" height="21.91" fill="#16314f"/><rect x="487.46" y="139.36" width="2.44" height="24.64" fill="#16314f"/><rect x="490.50" y="141.80" width="2.44" height="22.20" fill="#16314f"/><rect x="493.53" y="126.32" width="2.44" height="37.68" fill="#16314f"/><rect x="496.57" y="124.56" width="2.44" height="39.44" fill="#16314f"/><rect x="499.61" y="113.74" width="2.44" height="50.26" fill="#16314f"/><rect x="502.64" y="136.39" width="2.44" height="27.61" fill="#16314f"/><rect x="505.68" y="134.38" width="2.44" height="29.62" fill="#16314f"/><rect x="508.72" y="137.27" width="2.44" height="26.73" fill="#16314f"/><rect x="511.76" y="143.49" width="2.44" height="20.51" fill="#16314f"/><rect x="514.79" y="139.07" width="2.44" height="24.93" fill="#16314f"/><rect x="517.83" y="152.11" width="2.44" height="11.89" fill="#16314f"/><rect x="520.87" y="140.60" width="2.44" height="23.40" fill="#16314f"/><rect x="523.91" y="143.20" width="2.44" height="20.80" fill="#16314f"/><rect x="526.94" y="137.80" width="2.44" height="26.20" fill="#16314f"/><rect x="529.98" y="138.96" width="2.44" height="25.04" fill="#16314f"/><rect x="533.02" y="142.05" width="2.44" height="21.95" fill="#16314f"/><rect x="536.06" y="152.41" width="2.44" height="11.59" fill="#16314f"/><rect x="539.09" y="149.59" width="2.44" height="14.41" fill="#16314f"/><rect x="542.13" y="147.47" width="2.44" height="16.53" fill="#16314f"/><rect x="545.17" y="148.53" width="2.44" height="15.47" fill="#16314f"/><rect x="548.21" y="145.97" width="2.44" height="18.03" fill="#16314f"/><rect x="551.24" y="136.92" width="2.44" height="27.08" fill="#16314f"/><rect x="554.28" y="130.96" width="2.44" height="33.04" fill="#16314f"/><rect x="557.32" y="135.30" width="2.44" height="28.70" fill="#16314f"/><rect x="560.36" y="134.99" width="2.44" height="29.01" fill="#16314f"/><rect x="563.39" y="134.68" width="2.44" height="29.32" fill="#16314f"/><rect x="566.43" y="129.98" width="2.44" height="34.02" fill="#16314f"/><rect x="569.47" y="146.78" width="2.44" height="17.22" fill="#16314f"/><rect x="572.50" y="144.68" width="2.44" height="19.32" fill="#16314f"/><rect x="575.54" y="142.23" width="2.44" height="21.77" fill="#16314f"/><rect x="578.58" y="144.11" width="2.44" height="19.89" fill="#16314f"/><rect x="581.62" y="140.33" width="2.44" height="23.67" fill="#16314f"/><rect x="584.65" y="150.23" width="2.44" height="13.77" fill="#16314f"/><rect x="587.69" y="144.74" width="2.44" height="19.26" fill="#16314f"/><rect x="590.73" y="146.29" width="2.44" height="17.71" fill="#16314f"/><rect x="593.77" y="149.45" width="2.44" height="14.55" fill="#16314f"/><rect x="596.80" y="137.59" width="2.44" height="26.41" fill="#16314f"/><rect x="599.84" y="140.25" width="2.44" height="23.75" fill="#16314f"/><rect x="602.88" y="152.60" width="2.44" height="11.40" fill="#16314f"/><rect x="605.92" y="132.81" width="2.44" height="31.19" fill="#16314f"/><rect x="608.95" y="137.21" width="2.44" height="26.79" fill="#16314f"/><rect x="611.99" y="140.89" width="2.44" height="23.11" fill="#16314f"/><rect x="615.03" y="149.20" width="2.44" height="14.80" fill="#16314f"/><rect x="618.07" y="130.19" width="2.44" height="33.81" fill="#16314f"/><rect x="621.10" y="136.47" width="2.44" height="27.53" fill="#16314f"/><rect x="624.14" y="134.19" width="2.44" height="29.81" fill="#16314f"/><rect x="627.18" y="141.19" width="2.44" height="22.81" fill="#16314f"/><rect x="630.21" y="140.83" width="2.44" height="23.17" fill="#16314f"/><rect x="633.25" y="135.64" width="2.44" height="28.36" fill="#16314f"/><rect x="636.29" y="10.34" width="2.44" height="153.66" fill="#b4232a"/><rect x="639.33" y="142.97" width="2.44" height="21.03" fill="#16314f"/><rect x="642.36" y="152.48" width="2.44" height="11.52" fill="#16314f"/><rect x="645.40" y="139.94" width="2.44" height="24.06" fill="#16314f"/><rect x="648.44" y="149.19" width="2.44" height="14.81" fill="#16314f"/><rect x="651.48" y="146.87" width="2.44" height="17.13" fill="#16314f"/><rect x="654.51" y="134.80" width="2.44" height="29.20" fill="#16314f"/><rect x="657.55" y="142.52" width="2.44" height="21.48" fill="#16314f"/><rect x="660.59" y="140.58" width="2.44" height="23.42" fill="#16314f"/><rect x="663.63" y="152.54" width="2.44" height="11.46" fill="#16314f"/><rect x="666.66" y="146.38" width="2.44" height="17.62" fill="#16314f"/><rect x="669.70" y="129.55" width="2.44" height="34.45" fill="#16314f"/><rect x="672.74" y="146.45" width="2.44" height="17.55" fill="#16314f"/><rect x="675.78" y="134.26" width="2.44" height="29.74" fill="#16314f"/><rect x="678.81" y="139.13" width="2.44" height="24.87" fill="#16314f"/><rect x="681.85" y="132.90" width="2.44" height="31.10" fill="#16314f"/><rect x="684.89" y="139.49" width="2.44" height="24.51" fill="#16314f"/><rect x="687.93" y="147.12" width="2.44" height="16.88" fill="#16314f"/><rect x="690.96" y="135.02" width="2.44" height="28.98" fill="#16314f"/><text x="44.0" y="180" fill="#5b6675">03/2026</text><text x="138.2" y="180" fill="#5b6675">04/2026</text><text x="229.3" y="180" fill="#5b6675">05/2026</text><text x="323.4" y="180" fill="#5b6675">06/2026</text><text x="414.6" y="180" fill="#5b6675">07/2026</text><text x="508.7" y="180" fill="#5b6675">08/2026</text><text x="602.9" y="180" fill="#5b6675">09/2026</text><text x="630.3" y="19.0" text-anchor="end" fill="#b4232a" font-weight="700">12/09 : vente flash, 119 734 €</text></svg><div class="cap">Figure 3 — CA par jour (€, UTC), calculé depuis <code>t1_ca_par_heure.csv</code>. Le 12 septembre (en rouge) se détache nettement : 18 h = 60 656,63 € et 19 h = 51 717,53 €.</div></div>
+<p><b>Points de rigueur.</b> 78 commandes partagent la même seconde : sans la politique de doublons SUM, Redis les rejetterait. Contrôle croisé : la compaction et une agrégation recalculée donnent le même résultat sur 3 183 heures non vides, 0 écart ; <code>verify.py</code> recalcule en Python indépendamment.</p>
+<div class="box"><b>Arbitrage assumé : ce qui compte comme CA.</b> Le sujet ne définit pas le chiffre d'affaires et le groupe n'a pas de data owner pour trancher. Hypothèse retenue : on exclut <code>cancelled</code> (632 commandes) et <code>returned</code> (330) ; on compte <code>pending</code> et <code>shipped</code> (commande passée, non annulée). Sensibilité mesurée (<code>resultats/t1_ventes_par_heure.json</code>) : <table style="margin:2mm 0 0"><tr><th>Périmètre</th><th>Commandes</th><th>CA</th><th>Écart</th></tr><tr><td>Livrées seules</td><td>6 392</td><td>3 336 046,07 €</td><td>retenu − 9,1 %</td></tr><tr><td><b>Retenu</b> (livrées, expédiées, en attente)</td><td>7 038</td><td><b>3 671 079,99 €</b></td><td>référence</td></tr><tr><td>Toutes commandes</td><td>8 000</td><td>4 161 899,22 €</td><td>retenu + 13,4 %</td></tr></table></div>
+
+<h3>T2 — Détection d'anomalies sur les métriques</h3>
+<p>Deux règles, justifiées par les données, évitent un seuil unique qui serait aveugle au rythme jour/nuit.</p>
+<div class="cols"><div>
+<ul>
+<li><b>Trafic exceptionnel</b> : requêtes par minute &gt; max(3 × la médiane de la même heure du jour ; 30), pendant au moins 5 minutes. La médiane (et non la moyenne) résiste à l'anomalie qu'on cherche.</li>
+<li><b>Incident technique</b> : latence moyenne &gt; 1 000 ms pendant au moins 5 minutes. Hors anomalies, la latence ne dépasse pas 192 ms (médiane 133 ms, 99ᵉ centile 171 ms) : le seuil est sans ambiguïté.</li>
+</ul></div>
+<div class="fig"><svg viewBox="0 0 340 150" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" font-size="8.5"><line x1="30" x2="340" y1="128.0" y2="128.0" stroke="#d5dbe4" stroke-width=".6"/><text x="27" y="131.0" text-anchor="end" fill="#5b6675">0</text><line x1="30" x2="340" y1="98.5" y2="98.5" stroke="#d5dbe4" stroke-width=".6"/><text x="27" y="101.5" text-anchor="end" fill="#5b6675">25</text><line x1="30" x2="340" y1="69.0" y2="69.0" stroke="#d5dbe4" stroke-width=".6"/><text x="27" y="72.0" text-anchor="end" fill="#5b6675">50</text><line x1="30" x2="340" y1="39.5" y2="39.5" stroke="#d5dbe4" stroke-width=".6"/><text x="27" y="42.5" text-anchor="end" fill="#5b6675">75</text><line x1="30" x2="340" y1="10.0" y2="10.0" stroke="#d5dbe4" stroke-width=".6"/><text x="27" y="13.0" text-anchor="end" fill="#5b6675">100</text><rect x="31.0" y="119.7" width="10.9" height="8.3" fill="#16314f"/><text x="36.5" y="142" text-anchor="middle" fill="#5b6675">00h</text><rect x="43.9" y="124.5" width="10.9" height="3.5" fill="#16314f"/><rect x="56.8" y="125.6" width="10.9" height="2.4" fill="#16314f"/><rect x="69.8" y="126.8" width="10.9" height="1.2" fill="#16314f"/><text x="75.2" y="142" text-anchor="middle" fill="#5b6675">03h</text><rect x="82.7" y="125.6" width="10.9" height="2.4" fill="#16314f"/><rect x="95.6" y="123.3" width="10.9" height="4.7" fill="#16314f"/><rect x="108.5" y="115.0" width="10.9" height="13.0" fill="#16314f"/><text x="114.0" y="142" text-anchor="middle" fill="#5b6675">06h</text><rect x="121.4" y="100.9" width="10.9" height="27.1" fill="#16314f"/><rect x="134.3" y="84.3" width="10.9" height="43.7" fill="#16314f"/><rect x="147.2" y="73.7" width="10.9" height="54.3" fill="#16314f"/><text x="152.7" y="142" text-anchor="middle" fill="#5b6675">09h</text><rect x="160.2" y="67.8" width="10.9" height="60.2" fill="#16314f"/><rect x="173.1" y="61.9" width="10.9" height="66.1" fill="#16314f"/><rect x="186.0" y="57.2" width="10.9" height="70.8" fill="#16314f"/><text x="191.5" y="142" text-anchor="middle" fill="#5b6675">12h</text><rect x="198.9" y="67.8" width="10.9" height="60.2" fill="#16314f"/><rect x="211.8" y="73.7" width="10.9" height="54.3" fill="#16314f"/><rect x="224.8" y="73.7" width="10.9" height="54.3" fill="#16314f"/><text x="230.2" y="142" text-anchor="middle" fill="#5b6675">15h</text><rect x="237.7" y="67.8" width="10.9" height="60.2" fill="#16314f"/><rect x="250.6" y="57.2" width="10.9" height="70.8" fill="#16314f"/><rect x="263.5" y="39.5" width="10.9" height="88.5" fill="#16314f"/><text x="269.0" y="142" text-anchor="middle" fill="#5b6675">18h</text><rect x="276.4" y="24.2" width="10.9" height="103.8" fill="#16314f"/><rect x="289.3" y="18.3" width="10.9" height="109.7" fill="#16314f"/><rect x="302.2" y="34.8" width="10.9" height="93.2" fill="#16314f"/><text x="307.7" y="142" text-anchor="middle" fill="#5b6675">21h</text><rect x="315.2" y="73.7" width="10.9" height="54.3" fill="#16314f"/><rect x="328.1" y="106.8" width="10.9" height="21.2" fill="#16314f"/></svg><div class="cap">Figure 4 — Médiane de requêtes par minute selon l'heure du jour : le rythme normal sert de référence.</div></div></div>
+<table style="break-inside:avoid">
+<tr><th style="width:22%">Période</th><th>Ce que l'on observe</th><th style="width:28%">Lecture</th></tr>
+<tr><td class="k">2026-09-12 18:00 → 19:59<br><span class="note">120 minutes</span></td><td>591 requêtes/min en moyenne (max 705) contre ≈ 82 d'ordinaire à ces heures ; 168 sessions actives (max 200) ; erreurs 6,4/min ; latence 261 ms.</td><td><b>Vente flash</b> : le trafic est multiplié par 7 sans dégradation de latence. Recoupé par le CA : 60 657 € à 18 h.</td></tr>
+<tr><td class="k">2026-09-19 14:10 → 14:49<br><span class="note">40 minutes</span></td><td>Latence moyenne 2 958 ms (max 4 006 ms) ; trafic effondré à ≈ 5 requêtes/min ; 1 session active en moyenne ; erreurs 3,4/min.</td><td><b>Panne</b> : le site répond mais lentement, les visiteurs partent.</td></tr>
+</table>
+
+<h3>Bonus — Cache de fiches produits et rétention</h3>
+<p>Une fiche produit est lue en cache (<code>cache:product:{id}</code>, TTL 300 s, motif « cache-aside ») ; 2 000 lectures mesurées, comparées à deux sources.</p>
+<table>
+<tr><th>Source des fiches</th><th>Sans cache (médiane)</th><th>Avec cache, succès</th><th>Effet</th></tr>
+<tr><td>Fichier JSON relu à chaque lecture</td><td>5,4 ms</td><td>≈ 155 µs</td><td><b>×35</b> plus rapide</td></tr>
+<tr><td>SQLite indexé en mémoire</td><td>≈ 8 µs</td><td>≈ 162 µs</td><td><b>×0,05</b> : le cache ralentit</td></tr>
+</table>
+<p><b>Lecture honnête :</b> un cache Redis ne vaut que si la source est lente. Devant une base déjà en mémoire et indexée, l'aller-retour réseau local coûte plus que la source. L'expiration est vérifiée : une clé de TTL 2 s a disparu après 3 s.</p>
+<p><b>Rétention des séries</b> : 90 jours pour le brut, 400 jours pour l'agrégat horaire, appliquée avec <code>TS.ALTER</code>. Rien n'est supprimé aujourd'hui (30 jours de données) ; la fenêtre se mesure à partir du <i>dernier</i> échantillon, non de l'horloge, ce qui compte pour un jeu rejoué.</p>
+
+<h2><span class="n">6</span>Rôles, gouvernance et protection des données personnelles</h2>
+<h3>Matrice RACI</h3>
+<p class="note">R réalise · A approuve (un seul par ligne) · C consulté · I informé. Le PoC n'a pas de vrais titulaires : ce sont les rôles que l'organisation cible devrait nommer.</p>
+<table>
+<tr><th style="width:30%">Activité</th><th>Data owner</th><th>Data steward</th><th>Data engineer</th><th>Data architect</th><th>Resp. conformité</th></tr>
+<tr><td>Définir la donnée</td><td class="c"><span class="A">A</span></td><td class="c">R</td><td class="c">C</td><td class="c">C</td><td class="c">C</td></tr>
+<tr><td>Produire ou charger la donnée</td><td class="c">I</td><td class="c">C</td><td class="c">R</td><td class="c"><span class="A">A</span></td><td class="c">I</td></tr>
+<tr><td>Contrôler la qualité</td><td class="c"><span class="A">A</span></td><td class="c">R</td><td class="c">C</td><td class="c">I</td><td class="c">I</td></tr>
+<tr><td>Donner l'accès</td><td class="c"><span class="A">A</span></td><td class="c">C</td><td class="c">R</td><td class="c">C</td><td class="c">C</td></tr>
+<tr><td>Fixer expiration et rétention</td><td class="c"><span class="A">A</span></td><td class="c">I</td><td class="c">C</td><td class="c">R</td><td class="c">C</td></tr>
+</table>
+<ul>
+<li><b>Définir</b> : le propriétaire métier tranche le sens (« le CA exclut les commandes annulées et retournées ») ; le steward le rédige dans le dictionnaire ; le DPO est consulté parce que la définition fixe quelles données personnelles existent.</li>
+<li><b>Produire/charger</b> : l'architecte est responsable du schéma de flux (source → Redis, un seul sens) donc approbateur ; l'ingénieur écrit et exécute <code>load.py</code>.</li>
+<li><b>Qualité</b> : le steward exécute les contrôles ; le propriétaire approuve car il arbitre les cas ambigus (les 153 totaux ≠ somme des lignes).</li>
+<li><b>Accès</b> : l'ingénieur crée les ACL, le propriétaire autorise, le DPO est consulté pour tout ce qui touche aux données personnelles.</li>
+<li><b>Expiration et rétention</b> (angle de gouvernance imposé au groupe) : <b>le data owner fixe les durées</b> parce qu'elles traduisent un besoin métier (30 minutes d'inactivité = durée de vie d'une intention d'achat) ; l'architecte les traduit en TTL, <code>RETENTION</code> et persistance ; le DPO est consulté car une durée de conservation est aussi une obligation légale. Le DPO est volontairement seulement C ou I : il conseille et contrôle, il n'exécute pas (indépendance).</li>
+</ul>
+<h3>Règle d'accès et de protection des données personnelles</h3>
+<p>Données personnelles du jeu (<code>users.csv</code>) : <b>e-mail, téléphone, adresse, date de naissance</b> ; par extension <code>user_id</code>, pseudonyme donc encore personnel au sens du RGPD.</p>
+<ol>
+<li><b>Finalité et minimisation.</b> Aucun usage de Redis (paniers, limiteur, ventes, métriques) n'a besoin de ces données : elles ne sont <b>pas chargées</b>, <code>user_id</code> compris.</li>
+<li><b>Où elles vivent.</b> Seulement dans la source de vérité. Tout accès passe par le data owner (autorisation), avec avis du DPO, et est journalisé.</li>
+<li><b>Dans Redis : moindre privilège.</b> Comptes nominatifs, jamais <code>default</code>. <code>app_paniers</code> : seulement <code>cart:*</code> et <code>rl:*</code>, 20 commandes listées. <code>analyste</code> : lecture seule des séries <code>ca:*</code>, <code>orders:*</code>, <code>site:*</code> (<code>TS.RANGE/GET/INFO</code>) ; aucun accès aux paniers, ni écriture, ni <code>KEYS</code>, ni <code>FLUSHALL</code>.</li>
+<li><b>Traçabilité.</b> Les refus sont consignés (<code>ACL LOG</code>).</li>
+</ol>
+<h3>Mesures techniques, preuves rejouables</h3>
+<ul>
+<li><code>verify.py</code> parcourt toutes les clés et valeurs de Redis et cherche e-mail, téléphone et <code>user_id</code> : <b>0 occurrence</b>. Test négatif réalisé : un e-mail injecté fait échouer le contrôle.</li>
+<li><code>acl_demo.py</code> : <code>analyste</code> lit <code>TS.RANGE ca:hour</code> ✔ ; <code>HGETALL cart:S000001</code>, <code>TS.ADD</code>, <code>KEYS *</code>, <code>FLUSHALL</code> sont refusés (NOPERM). <code>app_paniers</code> lit un panier ✔ mais pas une série.</li>
+</ul>
+<div class="box"><b>Faille trouvée en testant.</b> Avec la commande <code>+ts.mrange</code> (ou <code>+ts.queryindex</code>), un compte limité à <code>~ca:* ~orders:* ~site:*</code> voit une série hors de ces motifs, car ces commandes sélectionnent par <i>labels</i> et contournent le filtrage par clé, alors que <code>TS.RANGE</code> direct sur cette clé est refusé. Ce contournement ne laisse <b>aucune entrée</b> dans <code>ACL LOG</code> : on ne pourrait pas le détecter après coup. Les commandes ont été retirées du compte <code>analyste</code>. Nous l'avons trouvé en testant, pas en lisant la documentation.</div>
+
+<h2><span class="n">7</span>Positionnement par rapport au DAMA-DMBOK</h2>
+<p>Le DMBOK (v2) organise le management de la donnée en 11 domaines. Nous positionnons les trois domaines communs et les trois propres au groupe Redis, avec les niveaux du sujet : <b>couvert</b> = élément concret en place et vérifiable ; <b>partiel</b> = en place mais incomplet ou non vérifié ; <b>non couvert</b> = absent.</p>
+<div class="box"><b>Pourquoi aucun domaine n'est « couvert ».</b> Chaque ligne a un élément concret et vérifiable en place, mais aussi un écart réel, mesuré ou assumé, qui l'empêche de répondre pleinement à l'attente : un titulaire réel manque pour la gouvernance, <code>default</code> reste ouvert pour la sécurité, le dictionnaire n'est pas relié à la base pour les métadonnées, aucun test de restauration pour le stockage, un lot et non un flux pour l'intégration, aucune montée en charge chiffrée pour l'architecture. Nous préférons un « partiel » argumenté à un « couvert » sans preuve complète.</div>
+<table>
+<tr><th style="width:13%">Domaine</th><th style="width:7%">Niveau</th><th>Preuve tirée du PoC</th><th style="width:30%">Écart et action</th></tr>
+<tr><td class="k">Gouvernance <span class="note">commun</span></td><td><span class="chip">Partiel</span></td><td>RACI 5 × 5, un A par ligne. Décisions chiffrées et attribuées : TTL 1 800 s, N = 5, rétention 90 j / 400 j. Qui fixe expiration et rétention : le data owner (A), l'architecte (R).</td><td>Aucun titulaire réel, durées non validées par le DPO. Les faire valider, les inscrire au dictionnaire, revue annuelle.</td></tr>
+<tr><td class="k">Sécurité <span class="note">commun</span></td><td><span class="chip">Partiel</span></td><td>0 donnée personnelle dans Redis (scan et test négatif) ; 2 comptes ACL au moindre privilège ; contournement <code>TS.MRANGE</code> mesuré puis fermé.</td><td><code>default</code> sans mot de passe, 6379 sans TLS, ACL perdues au redémarrage. <code>ACL SETUSER default off</code>, <code>aclfile</code>, TLS, compte chargeur dédié.</td></tr>
+<tr><td class="k">Métadonnées <span class="note">commun</span></td><td><span class="chip">Partiel</span></td><td>Dictionnaire (<code>docs/dictionnaire_donnees.md</code>) : 10 familles de clés (type, sens, origine, durée de vie, caractère personnel), 3 fichiers sources champ par champ. Dans Redis : labels et <code>meta:load</code>.</td><td>Dictionnaire en fichier, sans lien automatique avec la base ni lignage. Générer la liste des clés depuis le code, versionner le schéma.</td></tr>
+<tr><td class="k">Stockage et opérations <span class="note">propre</span></td><td><span class="chip">Partiel</span></td><td>Expiration prouvée (TTL 5 s, <code>EXISTS</code> 0, <code>page_view</code> renouvelle). Persistance mesurée (section 8).</td><td>Persistance faible, pas de test de restauration. AOF <code>everysec</code> pour les séries, instance sans persistance pour paniers et compteurs, arrêt par <code>SHUTDOWN SAVE</code>.</td></tr>
+<tr><td class="k">Intégration <span class="note">propre</span></td><td><span class="chip">Partiel</span></td><td>Ingestion rejouable (147 023 événements en 4 s) avec les défauts d'un flux ; mêmes scripts Lua pour le rejeu et la production ; 15 contrôles PASS.</td><td>Lot CSV, pas un flux ; 502 rejets comptés non conservés. Redis Streams (non testé) + file de quarantaine.</td></tr>
+<tr><td class="k">Architecture <span class="note">propre</span></td><td><span class="chip">Partiel</span></td><td>Redis à côté d'une source de vérité, flux à sens unique, reconstruisible en 4 s. Cycle de vie : cache 5 min → panier 30 min → compteur 60 s → séries 90 j → agrégats 400 j. Empreinte 3,3 Mo.</td><td>Pas de montée en charge chiffrée ni de <code>maxmemory</code>. Mesurer à 10× le volume, <code>maxmemory</code> + <code>noeviction</code> pour les séries.</td></tr>
+</table>
+<h3>Question guide : quelles données peut-on laisser expirer, lesquelles doivent survivre à un redémarrage ?</h3>
+<table>
+<tr><th>Donnée</th><th>Peut expirer ?</th><th>Pourquoi</th><th>Survie au redémarrage</th></tr>
+<tr><td>Compteurs de débit (60 s)</td><td>Oui, sans risque</td><td>n'ont de sens que dans la minute</td><td>inutile</td></tr>
+<tr><td>Cache de fiches (5 min)</td><td>Oui, sans risque</td><td>reconstructible depuis la source</td><td>inutile</td></tr>
+<tr><td>Paniers (30 min)</td><td>Oui, avec un coût commercial</td><td>un panier perdu est une intention d'achat perdue, pas une perte comptable</td><td>souhaitable, pas critique</td></tr>
+<tr><td>Séries de CA et de métriques</td><td><b>Non</b></td><td>historique, base des décisions et des audits ; le brut n'est pas recalculable depuis Redis seul</td><td><b>obligatoire</b> (AOF + sauvegarde)</td></tr>
+</table>
+
+<h2><span class="n">8</span>Persistance : ce qui survit à un arrêt</h2>
+<p>Configuration constatée : snapshots RDB (<code>save 3600 1 300 100 60 10000</code>), AOF désactivé, volume Docker sur <code>/data</code>, aucun <code>aclfile</code>. Protocole de mesure : un <code>BGSAVE</code> explicite après le chargement, puis un marqueur écrit <i>après</i> ce snapshot ; on arrête Redis de trois façons et on regarde ce qui revient.</p>
+<table>
+<tr><th style="width:30%">Scénario d'arrêt</th><th>Données chargées</th><th>Écriture récente (après le snapshot)</th><th>Comptes ACL</th></tr>
+<tr><td><code>docker stop</code> / <code>restart</code> (SIGTERM)</td><td class="c">survivent</td><td class="c"><b>perdue</b></td><td class="c">perdus</td></tr>
+<tr><td><code>SHUTDOWN SAVE</code> puis démarrage</td><td class="c">survivent</td><td class="c">survit</td><td class="c">perdus</td></tr>
+<tr><td><code>docker kill</code> (SIGKILL)</td><td class="c">survivent</td><td class="c"><b>perdue</b></td><td class="c">perdus</td></tr>
+</table>
+<h3>Pourquoi <code>docker stop</code> ne sauvegarde pas : cause prouvée</h3>
+<p>Nous avions d'abord écrit « cause supposée, non prouvée ». Une expérience sur un conteneur jetable (<code>src/docker_stop_cause.py</code>, résultats dans <code>resultats/docker_stop_cause.json</code>) l'a établie :</p>
+<ul>
+<li>L'arborescence du conteneur est <code>dumb-init</code> (PID 1) → <code>/bin/sh /entrypoint.sh</code> → <code>redis-server</code>.</li>
+<li><code>docker stop</code> envoie SIGTERM : Redis journalise « Received SIGTERM scheduling shutdown » mais <b>jamais</b> « Saving the final RDB snapshot ». L'arrêt prend 0,12 s ; le marqueur est perdu au redémarrage.</li>
+<li>Le script <code>sh</code> sort dès SIGTERM, <code>dumb-init</code> sort avec lui, le noyau tue le reste du conteneur <b>avant</b> que Redis ait exécuté l'arrêt qu'il avait planifié.</li>
+<li>Contre-épreuve : un SIGTERM envoyé à <code>redis-server</code> seul déclenche « Saving the final RDB snapshot… DB saved on disk » ; le marqueur survit.</li>
+</ul>
+<div class="box navy"><b>Remède.</b> Arrêter par <code>SHUTDOWN SAVE</code> (ou <code>redis-cli shutdown save</code>) avant <code>docker stop</code>, et activer l'AOF <code>everysec</code> pour les séries. L'idée reçue « un <code>docker restart</code> sauvegarde les données » était fausse : nous l'avons mesuré (aucune ligne « Saving the final RDB snapshot », marqueur perdu).</div>
+<p>Les comptes ACL créés avec <code>ACL SETUSER</code> ne figurent pas dans le RDB : ils sont perdus dans les trois scénarios, faute d'<code>aclfile</code>. <code>acl_demo.py --apply</code> les recrée ; en production, un <code>aclfile</code> dans le volume règle le problème.</p>
+
+<h2><span class="n">9</span>Limites de Redis et matrice comparative</h2>
+<h3>Un besoin que Redis gère mal : la recommandation collaborative</h3>
+<p>Besoin de ShopLoop (traité par le groupe graphe) : « pour un client, 5 produits qu'il n'a pas achetés, achetés par des clients qui ont des achats en commun avec lui ». C'est un <b>parcours à 2 sauts</b> : client → ses produits → autres acheteurs → leurs produits. Redis répond à une question dont la clé est connue d'avance : il faut précalculer deux index inversés (un SET <code>basket:{client}</code>, un SET <code>buyers:{produit}</code>) et enchaîner les lectures côté client.</p>
+<div class="kpis">
+<div class="kpi"><b>3 001</b><span>clés d'index à maintenir (1 885 + 1 116), à chaque commande</span></div>
+<div class="kpi"><b>285</b><span>lectures de SET en médiane par recommandation (90ᵉ centile 636, max 1 693)</span></div>
+<div class="kpi"><b>323</b><span>lectures pour le client U00003 (319 autres acheteurs)</span></div>
+</div>
+<p>Résultat pour <code>U00003</code> : <code>P0071</code> (94 acheteurs communs), <code>P0445</code> (80), <code>P0594</code> (65), <code>P1058</code> (64), <code>P1092</code> (60).</p>
+<p><b>Nuance honnête.</b> Ce n'est pas impossible : <code>ZUNIONSTORE</code> sur les 319 paniers puis <code>ZREVRANGE</code> ferait le travail côté serveur (non testé), mais cela écrit une clé temporaire, suppose le modèle choisi <i>avant</i> la question, et chaque nouvelle question (3 sauts, plus court chemin) demande un nouveau modèle. Un graphe (Neo4j, non exécuté par notre groupe) stocke les relations comme adjacences et exprime la question en un motif :</p>
+<pre>MATCH (u:User {id:$u})-[:BOUGHT]-&gt;(:Product)&lt;-[:BOUGHT]-(v:User)-[:BOUGHT]-&gt;(r:Product)
+WHERE NOT (u)-[:BOUGHT]-&gt;(r)
+RETURN r.id, count(DISTINCT v) AS score ORDER BY score DESC LIMIT 5</pre>
+<p>Autres limites rencontrées et mesurées : persistance faible à l'arrêt Docker (section 8) ; ACL par clé contournées par les commandes à labels (section 6) ; pas de fenêtre glissante native dans RedisTimeSeries (moyenne 24 h calculée côté client) ; fenêtre fixe de R2 qui laisse passer 2N requêtes à cheval sur deux minutes.</p>
+<h3>Colonne « clé-valeur et série temporelle » de la matrice comparative</h3>
+<table>
+<tr><th style="width:20%">Critère</th><th>Redis Stack</th></tr>
+<tr><td class="k">Modèle de données</td><td>Clés → valeurs typées (STRING, HASH, SET, ZSET, JSON) et séries (horodatage en ms, valeur décimale) avec labels. Pas de schéma ni de jointure : accès par clé exacte ou par plage de temps.</td></tr>
+<tr><td class="k">Cas d'usage idéal</td><td>État éphémère à très faible latence (paniers, sessions, quotas, caches) ; métriques horodatées agrégées (CA par heure, latence, erreurs).</td></tr>
+<tr><td class="k">Points forts</td><td>Latence en microsecondes (≈ 150 µs mesurés pour une fiche en cache, client Python local) ; expiration native par clé ; atomicité par scripts Lua ; séries avec compaction et rétention natives, très compactes (<code>site:requests</code> ≈ 1,7 octet par échantillon) ; 3,3 Mo pour tout notre jeu.</td></tr>
+<tr><td class="k">Limites</td><td>Pas de requête ad hoc ni de relations (recommandation = 285 lectures de SET en médiane) ; tout en RAM ; persistance par snapshot, écritures récentes perdues à l'arrêt brutal ; sécurité fine fragile (<code>TS.MRANGE</code> contourne les ACL par clé) ; pas de moyenne glissante native.</td></tr>
+<tr><td class="k">Cohérence et transactions</td><td>Mono-thread : chaque commande et chaque script Lua est atomique. <code>MULTI/EXEC</code> sans retour arrière. Durabilité : RDB (perte possible de minutes) ou AOF <code>everysec</code> (≈ 1 s) ; réplication asynchrone. Pas d'ACID complet.</td></tr>
+<tr><td class="k">Passage à l'échelle</td><td>Vertical (RAM), puis horizontal par Redis Cluster (16 384 slots, partitionnement par clé ; opérations multi-clés dans un même slot, d'où le <code>{session}</code> comme étiquette). Coût = mémoire. Non testé au-delà de 147 000 événements.</td></tr>
+<tr><td class="k">Requête typique</td><td><code>TS.RANGE ca:orders - + AGGREGATION sum 3600000 EMPTY</code> (CA par heure) ; <code>EVALSHA cart_add cart:S000001 P0884 1800</code> (ajout atomique et TTL).</td></tr>
+<tr><td class="k">Difficulté de prise en main</td><td>Faible pour clés, HASH, TTL ; moyenne pour TimeSeries (politique de doublons obligatoire, règle de compaction <i>avant</i> l'ingestion, <code>LATEST</code>, <code>EMPTY</code>) ; élevée pour exploiter proprement persistance et ACL (pièges rencontrés : pas de sauvegarde à l'arrêt Docker, ACL perdues, contournement <code>MRANGE</code>).</td></tr>
+</table>
+
+<h2><span class="n">10</span>Pourquoi clé-valeur et série temporelle cohabitent</h2>
+<p>Le sujet demande, pour le groupe 1, d'expliquer pourquoi les deux paradigmes cohabitent (ou non) dans une même architecture. Ils répondent à <b>deux questions complémentaires sur le même flux d'événements</b> : la clé-valeur dit <i>où en est</i> un objet maintenant (panier, quota : état courant, vie courte, écrasé en permanence) ; la série temporelle dit <i>comment cela a évolué</i> (CA par heure, latence : historique, vie longue, jamais réécrit). Un <code>add_to_cart</code> modifie l'état du panier, un achat entre dans la série de CA.</p>
+<div class="cols">
+<div><h3>Arguments pour</h3>
+<ol><li>Une seule technologie à installer, sécuriser, superviser, sauvegarder ; mêmes outils (<code>redis-cli</code>, RedisInsight, ACL).</li>
+<li>Les deux se recoupent dans l'analyse : la vente flash du 12/09 apparaît dans les métriques (requêtes ×7) <b>et</b> dans le CA (60 657 € à 18 h contre ≈ 10 000 € pour les meilleures heures ordinaires) ; le choix de N se règle avec ce que T2 montre du trafic.</li>
+<li>Coût mémoire marginal : paniers ≈ 0,47 Mo, séries ≈ 0,69 Mo.</li></ol></div>
+<div><h3>Arguments contre</h3>
+<ol><li><b>Cycles de vie opposés</b> : paniers 30 min, compteurs 60 s, séries 90 à 400 jours. Une seule politique de persistance sert mal les deux (les séries exigent l'AOF, les paniers non).</li>
+<li><b>Une seule mémoire</b> : un pic de paniers (vente flash : 168 sessions actives contre 12 en médiane) peut évincer des séries si <code>maxmemory</code> est atteint.</li>
+<li><b>Sécurité</b> : un même serveur sert un usage applicatif (écriture rapide) et analytique (lecture) : comptes séparés indispensables, et le filtrage par clé fuit sur les commandes à labels.</li></ol></div></div>
+<div class="box navy"><b>Conclusion.</b> Cohabitation justifiée pour un PoC et de petits volumes (une instance, séparation par préfixes et par ACL). En production : <b>deux instances</b> (ou deux bases) — paniers et compteurs sans persistance, séries avec AOF et sauvegarde.</div>
+
+<h2 class="nb"><span class="n">11</span>Écarts assumés, ce qui n'a pas été testé</h2>
+<ul>
+<li>Le compte <code>default</code> reste ouvert (sans mot de passe) : <code>load.py</code> l'utilise ; le port 6379 est publié sans TLS ; les ACL sont perdues au redémarrage. Le <code>docker-compose.yml</code> ne publie les ports que sur 127.0.0.1.</li>
+<li>Les événements (septembre) et les commandes ne sont pas reliables : aucun <code>order_id</code> dans les événements.</li>
+<li>Le périmètre du CA est une hypothèse (section 5, T1) : un data owner devrait la valider.</li>
+<li><b>Non testés</b> : Redis Cluster, Redis Streams, <code>ZUNIONSTORE</code> pour la recommandation, AOF <code>everysec</code>, montée en charge, restauration d'une sauvegarde ; Neo4j et Cypher non exécutés par notre groupe.</li>
+<li>Les durées de cache et de rétention (5 min, 90 j, 400 j) sont des choix du groupe, pas validés par un métier.</li>
+</ul>
+
+<h2 class="nb"><span class="n">12</span>Reproduire, journal d'usage de l'IA, sources</h2>
+<h3>Reproduire (environ une minute)</h3>
+<pre>docker compose up -d --build         # Redis Stack + interface web (http://127.0.0.1:8080)
+python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
+./run_all.sh                         # chargement, R1, R2, T1, T2, vérification, ACL, limites, bonus
+./run_all.sh --persistance           # + redémarrage du conteneur et cause du docker stop (~1 min)</pre>
+<p>Les fichiers du sujet sont à placer dans <code>data/</code> (voir <code>data/README.md</code>). Python 3.11+, bibliothèque standard et <code>redis</code> uniquement.</p>
+<h3>Journal d'usage de l'IA générative</h3>
+<p>Outil : Claude Code (modèle Sonnet pour l'exécution, un second modèle plus capable consulté pour relire les plans et le travail terminé). Requêtes principales et décisions que nous en avons tirées :</p>
+<table>
+<tr><th style="width:4%">#</th><th style="width:31%">Requête adressée</th><th>Réponse et décision</th></tr>
+<tr><td>1</td><td>Prendre connaissance des documents du dossier (sujet, archive de données)</td><td>Résumé du sujet ; nous avons choisi de travailler sur le groupe 1.</td></tr>
+<tr><td>2</td><td>« Pour chaque point à remplir, être très précis »</td><td>Profilage des données <b>avant</b> de modéliser (doublons, formats, sentinelles, anomalies) ; une vérification par chiffre ; plan complet A à G.</td></tr>
+<tr><td>3</td><td>Relecture du plan par un second modèle (8 remarques)</td><td><b>Retenues</b> : série <code>orders:count</code> séparée ; lecture <code>LATEST</code> du dernier bucket ; résultats figés + démonstration à TTL court ; N justifié par le métier, pas par la démo ; <code>user_id</code> non stocké ; arbitrages écrits (<code>total_amount</code>, <code>pending</code>, <code>shipped</code>).</td></tr>
+<tr><td>4</td><td>idem</td><td><b>Écartée après mesure</b> : l'IA affirmait qu'un <code>docker restart</code> sauvegarde les données ; nous avons mesuré le contraire, puis testé <code>SHUTDOWN SAVE</code> et <code>docker kill</code>.</td></tr>
+<tr><td>5</td><td>(contrôle de notre part)</td><td><code>TS.MRANGE</code> contournait les ACL par clé : trouvé en testant ; commande retirée du compte <code>analyste</code>.</td></tr>
+<tr><td>6</td><td>(contrôle de notre part)</td><td>Premier constat « commandes de mars à août » faux (tri alphabétique de <code>31/08/…</code>) ; corrigé : mars à septembre, ce qui a révélé que la vente flash se voit aussi dans le CA.</td></tr>
+<tr><td>7</td><td>Vérifier les points « à confirmer »</td><td>CA : le sujet ne le définit pas, hypothèse conservée avec sensibilité chiffrée ; cause du <code>docker stop</code> : prouvée par expérience, la mention « supposée » est retirée.</td></tr>
+<tr><td>8</td><td>Rédaction du rapport, du dictionnaire, du RACI, de ce dossier</td><td>Relus ; chiffres recoupés avec <code>resultats/</code> ; chaque membre doit pouvoir expliquer chaque chiffre.</td></tr>
+</table>
+<h3>Sources</h3>
+<ul>
+<li>Redis : documentation des commandes <code>EXPIRE</code>, <code>HINCRBY</code>, scripts Lua (<code>EVAL</code>), <code>ACL SETUSER</code> et <code>ACL LOG</code>, persistance (RDB, AOF, <code>SHUTDOWN SAVE</code>) — redis.io/docs. Comportements ensuite <b>confirmés par expérience</b> (<code>resultats/</code>).</li>
+<li>RedisTimeSeries : <code>TS.CREATE</code> (<code>DUPLICATE_POLICY</code>, <code>RETENTION</code>), <code>TS.CREATERULE</code> (compaction), <code>TS.RANGE</code> (<code>AGGREGATION … EMPTY</code>, <code>LATEST</code>, <code>FILTER_BY_VALUE</code>), <code>TS.MRANGE</code> — redis.io/docs/latest/develop/data-types/timeseries.</li>
+<li>DAMA International, <i>DAMA-DMBOK, Data Management Body of Knowledge</i>, 2ᵉ éd. (les 11 domaines de connaissance).</li>
+<li>RGPD, art. 4 (donnée à caractère personnel, pseudonymisation) et art. 5 (minimisation, limitation de la conservation).</li>
+<li>Sujet de l'évaluation et jeu de données fournis par l'enseignant (non publiés avec le dépôt).</li>
+</ul>
+</body></html>

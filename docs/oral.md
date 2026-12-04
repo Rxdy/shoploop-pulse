@@ -41,5 +41,5 @@ Avant de passer **juste avant** de monter (les paniers expirent 30 min après le
 **Limites et comparaison**
 - *Ce que Redis fait mal ?* La recommandation collaborative : 285 lectures de SET en médiane (jusqu'à 1 693), 3 001 index à maintenir ; un graphe l'écrit en un motif. Honnêtement : faisable avec `ZUNIONSTORE`, non testé.
 - *Pourquoi KV et série temporelle dans le même outil ?* Même flux, deux questions (état / historique), une seule technologie à opérer ; mais cycles de vie opposés → en production, deux instances.
-- *Le bonus cache aide-t-il ?* ×31 contre un fichier relu à chaque fois, **×0,05 contre un SQLite indexé en mémoire** : le gain dépend de la source.
+- *Le bonus cache aide-t-il ?* ×35 contre un fichier relu à chaque fois, **×0,05 contre un SQLite indexé en mémoire** : le gain dépend de la source.
 - *Qu'avez-vous demandé à l'IA, qu'avez-vous refusé ?* README § 7 : l'IA a dit qu'un `docker restart` sauvegarde ; nous avons mesuré que non.
