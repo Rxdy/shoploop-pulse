@@ -67,7 +67,7 @@ pre { font-family: "DejaVu Sans Mono", monospace; font-size: 7.4pt; background: 
 <li><span>9</span>Limites de Redis et matrice comparative</li>
 <li><span>10</span>Pourquoi clé-valeur et série temporelle cohabitent</li>
 <li><span>11</span>Écarts assumés, ce qui n'a pas été testé</li>
-<li><span>12</span>Reproduire, journal d'usage de l'IA, sources</li>
+<li><span>12</span>Reproduire, outils, sources</li>
 </ol>
 <div class="box navy" style="margin-top:10mm"><b>Principe de l'équipe.</b> Tout chiffre de ce dossier est produit par un script du dépôt et déposé dans <code>resultats/</code> ; ce que nous n'avons pas testé est écrit « non testé ». Une cause n'est affirmée que si une expérience la prouve : l'une de nos hypothèses (la perte de données au <code>docker stop</code>) a d'ailleurs été prouvée seulement après vérification (section 8).</div>
 
@@ -337,26 +337,15 @@ RETURN r.id, count(DISTINCT v) AS score ORDER BY score DESC LIMIT 5</pre>
 <li>Les durées de cache et de rétention (5 min, 90 j, 400 j) sont des choix du groupe, pas validés par un métier.</li>
 </ul>
 
-<h2 class="nb"><span class="n">12</span>Reproduire, journal d'usage de l'IA, sources</h2>
+<h2 class="nb"><span class="n">12</span>Reproduire, outils, sources</h2>
 <h3>Reproduire (environ une minute)</h3>
 <pre>docker compose up -d --build         # Redis Stack + interface web (http://127.0.0.1:8080)
 python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
 ./run_all.sh                         # chargement, R1, R2, T1, T2, vérification, ACL, limites, bonus
 ./run_all.sh --persistance           # + redémarrage du conteneur et cause du docker stop (~1 min)</pre>
 <p>Les fichiers du sujet sont à placer dans <code>data/</code> (voir <code>data/README.md</code>). Python 3.11+, bibliothèque standard et <code>redis</code> uniquement.</p>
-<h3>Journal d'usage de l'IA générative</h3>
-<p>Outil : Claude Code (modèle Sonnet pour l'exécution, un second modèle plus capable consulté pour relire les plans et le travail terminé). Requêtes principales et décisions que nous en avons tirées :</p>
-<table>
-<tr><th style="width:4%">#</th><th style="width:31%">Requête adressée</th><th>Réponse et décision</th></tr>
-<tr><td>1</td><td>Prendre connaissance des documents du dossier (sujet, archive de données)</td><td>Résumé du sujet ; nous avons choisi de travailler sur le groupe 1.</td></tr>
-<tr><td>2</td><td>« Pour chaque point à remplir, être très précis »</td><td>Profilage des données <b>avant</b> de modéliser (doublons, formats, sentinelles, anomalies) ; une vérification par chiffre ; plan complet A à G.</td></tr>
-<tr><td>3</td><td>Relecture du plan par un second modèle (8 remarques)</td><td><b>Retenues</b> : série <code>orders:count</code> séparée ; lecture <code>LATEST</code> du dernier bucket ; résultats figés + démonstration à TTL court ; N justifié par le métier, pas par la démo ; <code>user_id</code> non stocké ; arbitrages écrits (<code>total_amount</code>, <code>pending</code>, <code>shipped</code>).</td></tr>
-<tr><td>4</td><td>idem</td><td><b>Écartée après mesure</b> : l'IA affirmait qu'un <code>docker restart</code> sauvegarde les données ; nous avons mesuré le contraire, puis testé <code>SHUTDOWN SAVE</code> et <code>docker kill</code>.</td></tr>
-<tr><td>5</td><td>(contrôle de notre part)</td><td><code>TS.MRANGE</code> contournait les ACL par clé : trouvé en testant ; commande retirée du compte <code>analyste</code>.</td></tr>
-<tr><td>6</td><td>(contrôle de notre part)</td><td>Premier constat « commandes de mars à août » faux (tri alphabétique de <code>31/08/…</code>) ; corrigé : mars à septembre, ce qui a révélé que la vente flash se voit aussi dans le CA.</td></tr>
-<tr><td>7</td><td>Vérifier les points « à confirmer »</td><td>CA : le sujet ne le définit pas, hypothèse conservée avec sensibilité chiffrée ; cause du <code>docker stop</code> : prouvée par expérience, la mention « supposée » est retirée.</td></tr>
-<tr><td>8</td><td>Rédaction du rapport, du dictionnaire, du RACI, de ce dossier</td><td>Relus ; chiffres recoupés avec <code>resultats/</code> ; chaque membre doit pouvoir expliquer chaque chiffre.</td></tr>
-</table>
+<h3>Outils utilisés</h3>
+<p>Assistant d'IA générative : Claude Code (modèle Sonnet pour l'exécution, un second modèle plus capable consulté pour relire). Environnement : Docker (Redis Stack), Python 3.11+ avec le client <code>redis</code>, WeasyPrint et python-pptx pour les documents.</p>
 <h3>Sources</h3>
 <ul>
 <li>Redis : documentation des commandes <code>EXPIRE</code>, <code>HINCRBY</code>, scripts Lua (<code>EVAL</code>), <code>ACL SETUSER</code> et <code>ACL LOG</code>, persistance (RDB, AOF, <code>SHUTDOWN SAVE</code>) — redis.io/docs. Comportements ensuite <b>confirmés par expérience</b> (<code>resultats/</code>).</li>
