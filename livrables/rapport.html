@@ -18,7 +18,7 @@ ul { margin: 0.4mm 0 0.6mm 3.5mm; padding: 0; } li { margin: 0; }
 </style></head><body>
 
 <h1>Groupe 1 — PoC Redis Stack (clé-valeur et série temporelle) · ShopLoop Pulse</h1>
-<div class="sub">Membres : Alexis Carlier · Rudy Alves · Josselin Antony · Code, résultats et journal d'usage de l'IA : dépôt GitHub <b style="white-space:nowrap">github.com/Rxdy/shoploop-pulse</b> (privé, accès sur invitation ; README, <code>src/</code>, <code>resultats/</code>)</div>
+<div class="sub">Membres : Alexis Carlier · Rudy Alves · Josselin Antony · Code, résultats et journal d'usage de l'IA : dépôt GitHub <b style="white-space:nowrap">github.com/Rxdy/shoploop-pulse</b> (public ; README, <code>src/</code>, <code>resultats/</code>)</div>
 
 <h2>A. Modélisation et justification</h2>
 <p><b>Besoin</b> : état volatil (paniers 30 min, quotas par minute) et mesures dans le temps (CA par heure, trafic). Redis y répond par la <b>clé exacte</b> et la <b>plage de temps</b>, sans jointure : les deux accès que ces besoins exigent. Les valeurs ci-dessous ont été mesurées sur le jeu (147 023 événements, 8 000 commandes uniques, 43 140 minutes de métriques).</p>

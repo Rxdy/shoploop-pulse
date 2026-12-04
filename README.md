@@ -1,6 +1,6 @@
 # ShopLoop Pulse — PoC Redis Stack (clé-valeur + série temporelle)
 
-Dépôt : https://github.com/Rxdy/shoploop-pulse (privé, accès sur invitation).
+Dépôt : https://github.com/Rxdy/shoploop-pulse (public).
 
 Évaluation « Management de la donnée » · **Groupe 1** · Alexis Carlier, Rudy Alves, Josselin Antony.
 Cas fil rouge : ShopLoop (e-commerce). Paradigme : Redis Stack (RedisTimeSeries, RedisJSON).
